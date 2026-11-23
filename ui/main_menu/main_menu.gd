@@ -8,7 +8,7 @@ var game: Node2D
 
 # i scrapped what i was originally going to do with these
 # but they might be useful later, so i'm keeping them
-enum display {MAIN, HOST, JOIN, LOBBY, OPTIONS}
+enum display { MAIN, HOST, JOIN, LOBBY, OPTIONS }
 var current_display
 
 @export var main_menu_buttons: MainMenuButtons
@@ -23,6 +23,7 @@ var selected_npc_behaviors: Array[int] = []
 
 var connecting: bool = false
 
+
 func _ready() -> void:
 	main_menu_buttons.host_button.pressed.connect(open_host)
 	main_menu_buttons.join_button.pressed.connect(open_join)
@@ -33,16 +34,17 @@ func _ready() -> void:
 	lobby_buttons.back_pressed.connect(close_lobby_buttons)
 	lobby_buttons.host_game.pressed.connect(host_lobby)
 	lobby_buttons.join_game.pressed.connect(join_lobby)
-	
+
 	options.back_button.pressed.connect(close_options)
-	
+
 	lobby_ui.close_lobby.connect(leave_lobby)
 	lobby_ui.start_game.connect(launch_multiplayer)
-	
+
 	multiplayer_info.name_input.text_changed.connect(update_client_name)
-	
+
 	current_display = display.MAIN
 	multiplayer_info.name_input.set_text(SavedData.player_name)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -50,6 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_lobby_buttons()
 		elif options.visible:
 			close_options()
+
 
 #region : ui display
 func open_host() -> void:
@@ -59,6 +62,7 @@ func open_host() -> void:
 
 	current_display = display.HOST
 
+
 func open_join() -> void:
 	fade.visible = true
 	lobby_buttons.visible = true
@@ -66,14 +70,16 @@ func open_join() -> void:
 
 	current_display = display.JOIN
 
+
 func open_options() -> void:
 	fade.visible = true
 	options.visible = true
 
+
 func close_options() -> void:
 	fade.visible = false
 	options.visible = false
-	
+
 
 func close_lobby_buttons() -> void:
 	fade.visible = false
@@ -86,6 +92,7 @@ func close_lobby_buttons() -> void:
 	var display_name = Lobby.client_name
 	if display_name == "Player":
 		display_name = ""
+
 
 func open_lobby() -> void:
 	if SavedData.can_chat == null:
@@ -108,20 +115,25 @@ func close_lobby() -> void:
 
 	current_display = display.MAIN
 
+
 #endregion
 
+
 #region : game logic
-func start_game(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]) -> void:
+func start_game(
+	real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]
+) -> void:
 	visible = false
 	game = game_scene.instantiate()
 	get_tree().root.add_child(game)
 	game.setup(real_players, peer_ids, npc_behaviors)
 
+
 func launch_singleplayer() -> void:
 	# Singleplayer has one human; the popup permits 1-5 NPCs.
 	var npc_behaviors: Array[int] = await npc_setup_popup.choose_npcs(1)
 	if npc_behaviors.is_empty():
-		return # User cancelled.
+		return  # User cancelled.
 
 	selected_npc_behaviors = npc_behaviors.duplicate()
 	game_setup_selected.emit(1, selected_npc_behaviors)
@@ -130,17 +142,19 @@ func launch_singleplayer() -> void:
 	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
 	start_game(selected_character, [0], npc_behaviors)
 
+
 func launch_multiplayer() -> void:
 	var npc_behaviors: Array[int] = await npc_setup_popup.choose_npcs(lobby_ui.player_count)
 	if npc_behaviors.is_empty():
-		return 
+		return
 	selected_npc_behaviors = npc_behaviors.duplicate()
 	game_setup_selected.emit(1, selected_npc_behaviors)
 	# Game scene creation / NPC decision-making is outside the supplied UI ZIP.
 	# Have your game controller connect to game_setup_selected to start the game.
 	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
 	start_game(selected_character, Lobby.local_states.keys(), npc_behaviors)
-	
+
+
 func host_lobby() -> void:
 	var port = lobby_buttons.host_port_input.text
 	if port:
@@ -168,12 +182,12 @@ func join_lobby() -> void:
 			return
 
 	var error = Lobby.join_game(address, port)
-	
+
 	if error:
 		printerr(error)
 		Popups.popup_info("Something went wrong", "")
 		return
-	
+
 	connecting = true
 	lobby_buttons.start_join_loading()
 	var result = await Lobby.connection_result
@@ -182,13 +196,14 @@ func join_lobby() -> void:
 	if !result:
 		Popups.popup_info("Connection failed", "Could not connect to server")
 		return
-	
+
 	open_lobby()
-	
+
 	var player_name = lobby_buttons.join_name_input.text
 	if !player_name:
 		player_name = "Player"
 	Lobby.client_name = player_name
+
 
 func leave_lobby() -> void:
 	if multiplayer.is_server():
@@ -196,8 +211,10 @@ func leave_lobby() -> void:
 	Lobby.remove_player()
 	close_lobby()
 
+
 func quit_game() -> void:
 	get_tree().quit()
+
 
 func update_client_name(new_text: String) -> void:
 	print_debug("Test")

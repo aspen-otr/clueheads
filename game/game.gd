@@ -9,26 +9,41 @@ signal turn_started(Player: Card.Suspect)
 signal dice_rolled(Player: Card.Suspect, dice: Array[int], total: int)
 var awaiting_player_move: bool = false
 
-var players: Array[Player]
 
-var current_player: int = 0
+var current_player: Card.Suspect = Card.Suspect.MissScarlett
+var _real_player_lut: Array[bool] = []
 
 var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
-var deck: Deck
-
 @onready var game_board: Node2D = $GameBoard 
 
+#var active_players: Array = [] 
 
-func place_players():
-	for p in players:
-		game_board.active_players.append(p)
+func place_human_players(num_players):
+	for i in range(num_players):
+		var suspect: Card.Suspect = i as Card.Suspect
+		game_board.active_players.append(Player.HumanPlayer.new(Color(1-(i%4), 0+(i%2), 0+(i%3)), suspect))
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
+		
+	
+	
+func setup_real_players(real_players: Array) -> void:
+	self._real_player_lut.resize(Card.Suspect.size())
+
+	for idx in range(Card.Suspect.size()):
+		self._real_player_lut[idx] = idx in real_players
 	
 
+
+func _ready() -> void:
+	setup_real_players(Card.Suspect.values())
+	
+	
+	place_human_players(4)
+	game_loop()
 	
 	
 
@@ -42,10 +57,15 @@ func complete_current_move() -> void:
 #endregion Static functions
 
 
-func advance_player() -> int:
-	self.current_player = (current_player + 1) % players.size()
-	game_board.current_player = self.current_player
-	return self.current_player
+func advance_player(Player: Card.Suspect) -> Card.Suspect:
+	#return (((Player as int) + 1) % Card.Suspect.size()) as Card.Suspect
+	
+	if (game_board.current_player+1 >= len(game_board.active_players)):
+		game_board.current_player = 0
+		
+	else:
+		game_board.current_player+=1
+	return game_board.active_players[game_board.current_player].ident
 
 
 
@@ -57,20 +77,14 @@ func game_loop():
 		turn_started.emit(current_player)
 		roll_dice()
 		game_board.queue_redraw()
-		if self.is_npc(current_player):
-			await npc_turn(current_player)
-		elif self.is_client(current_player):
+		if self.is_npc(self.current_player):
 			pass
 		else:
 			awaiting_player_move = true
 			await move_completed
 			awaiting_player_move = false
-			if players[current_player].current_room != null:
-				await suggest([players[current_player].current_room])
-			if await Popups.popup_yn("Would you like to make a FINAL accusation?") == Popups.PopupYN.YES:
-				await accuse()
-
-		advance_player()
+			
+		self.current_player = advance_player(self.current_player)
 
 
 func roll_dice() -> int:
@@ -85,25 +99,14 @@ func roll_dice() -> int:
 
 	return last_roll_total
 
-func npc_turn(npc: int):
-	await get_tree().create_timer(1.0).timeout
-	var targets = game_board.valid_targets(npc, last_roll_total)
-	var selected_target = players[npc].pick_square_to_move_to(targets)
-	game_board.move_player(npc, selected_target)
-	await get_tree().create_timer(1.0).timeout
 
-func suggest(locked_options: Array[Card] = []) -> void:
-	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
-	if guess == null:
-		return
-	disprove(guess)
+func suggest():
+	pass
 
 
 func accuse():
-	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
-	if guess == null:
-		return
-	verify_accusation(guess)
+	pass
+
 
 func disprove(_suggestion: Set) -> Variant:
 	# [Card.Suspect, Card]
@@ -121,12 +124,6 @@ func disprove(_suggestion: Set) -> Variant:
 
 	return []
 
-func verify_accusation(_accusation: Set):
-	# TODO: check with the deck if an accusation is correct.
-	# If it is: current_player is the winner
-	# If it isn't: current_player is "kicked out"
-	pass
-
 
 #region Utility instance functions
 
@@ -141,55 +138,7 @@ func room(_player: Card.Suspect) -> Card.Room:
 	return Card.Room.size() as Card.Room
 
 
-func is_npc(p: int) -> bool:
-	return players[p] is NPC
-
-func is_client(p: int) -> bool:
-	return players[p] is Player.HumanPlayer and players[p].peer_id > 1
-
-#endregion
-
-#region Setup
-
-func setup(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]) -> void:
-	# Initialize card lookup tables.
-	Card.set_all_lut()
-	
-	# player setup
-	var available_sus = setup_real_players(real_players, peer_ids)
-	setup_npcs(npc_behaviors, available_sus)
-	place_players()
-	
-	# other setup
-	deal_cards()
-	players[0].show_cards()
-	
-	# start game
-	game_loop()
-
-# returns unused suspects
-func setup_real_players(real_players: Array[Card.Suspect], peer_ids: Array[int]) -> Array[Card.Suspect]:
-	var unused: Array[Card.Suspect]
-	for sus in Card.Suspect.values():
-		unused.append(sus)
-	for i in range(len(real_players)):
-		players.append(Player.HumanPlayer.new(game_board.PLAYER_COLORS[real_players[i]], real_players[i], peer_ids[i]))
-		unused.remove_at(unused.find(real_players[i]))
-	return unused
-		
-func setup_npcs(npc_behaviors: Array[int], available_sus: Array[Card.Suspect]) -> void:
-	for behavior in npc_behaviors:
-		if (available_sus.is_empty()):
-			return
-		var sus = available_sus.pop_back()
-		if behavior == PopupNPCSetup.NPCBehavior.RANDOM:
-			players.append(RandomNPC.new(game_board.PLAYER_COLORS[sus], sus))
-		elif behavior == PopupNPCSetup.NPCBehavior.STRATEGIC:
-			players.append(StrategicNPC.new(game_board.PLAYER_COLORS[sus], sus))
-
-func deal_cards() -> void:
-	deck = Deck.new()
-	for i in range(len(players)):
-		players[i].cards = deck.deal_to_player(len(players), i)
+func is_npc(index: int) -> bool:
+	return not self._real_player_lut[index]
 
 #endregion

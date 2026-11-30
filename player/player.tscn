@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://ctsgtyeivbn0v"]
 
-[ext_resource type="Script" uid="uid://btghv4yk3mvw6" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://cu8romejcnu6j" path="res://game/game.gd" id="1_rkbax"]
+[ext_resource type="Script" uid="uid://2c72ms51ccrx" path="res://player/game_board.gd" id="2_g1dw6"]
 
-[node name="Player" type="Node" unique_id=1748024307]
-script = ExtResource("1_3vyb7")
+[node name="Game" type="Node2D" unique_id=1400251069]
+script = ExtResource("1_rkbax")
+
+[node name="GameBoard" type="Node2D" parent="." unique_id=534017862]
+script = ExtResource("2_g1dw6")

@@ -2,23 +2,17 @@ extends GutTest
 
 
 func _make_suspect_card(suspect: Card.Suspect) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.SUSPECT
-	card.suspect = suspect
+	var card := Card.new(Card.Type.SUSPECT, suspect)
 	return card
 
 
 func _make_room_card(room: Card.Room) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.ROOM
-	card.room = room
+	var card := Card.new(Card.Type.ROOM, room)
 	return card
 
 
 func _make_weapon_card(weapon: Card.Weapon) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.WEAPON
-	card.weapon = weapon
+	var card := Card.new(Card.Type.WEAPON, weapon)
 	return card
 
 
@@ -72,7 +66,7 @@ func test_showing_same_card_twice_does_not_duplicate_history() -> void:
 	var npc := StrategicNPC.new(Card.Suspect.MrsPeacock)
 	var held_weapon := _make_weapon_card(Card.Weapon.Knife)
 	var suspect := _make_suspect_card(Card.Suspect.DrOrchid)
-	var room := _make_room_card(Card.Room.DiningRoom)
+	var room := _make_room_card(Card.Room.Dining)
 	var hand: Array[Card] = [held_weapon]
 	var suggestion_cards: Array[Card] = [suspect, room, held_weapon]
 	var suggestion := Set.new(suggestion_cards)

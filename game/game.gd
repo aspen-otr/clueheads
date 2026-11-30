@@ -9,9 +9,9 @@ signal turn_started(Player: Card.Suspect)
 signal dice_rolled(Player: Card.Suspect, dice: Array[int], total: int)
 var awaiting_player_move: bool = false
 
+var players: Array[Player]
 
-var current_player: Card.Suspect = Card.Suspect.MissScarlett
-var _real_player_lut: Array[bool] = []
+var current_player: int = 0
 
 var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
@@ -19,22 +19,12 @@ var last_roll_total: int = 0
 
 @onready var game_board: Node2D = $GameBoard 
 
-#var active_players: Array = [] 
 
-func place_players(num_players):
-	for i in range(num_players):
-		var suspect: Card.Suspect = i as Card.Suspect
-		game_board.active_players.append(Player.HumanPlayer.new(Color(1-(i%4), 0+(i%2), 0+(i%3)), suspect))
+func place_players():
+	for p in players:
+		game_board.active_players.append(p)
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
-		
-	
-	
-func setup_real_players(real_players: Array) -> void:
-	self._real_player_lut.resize(Card.Suspect.size())
-
-	for idx in range(Card.Suspect.size()):
-		self._real_player_lut[idx] = idx in real_players
 	
 
 	
@@ -50,15 +40,8 @@ func complete_current_move() -> void:
 #endregion Static functions
 
 
-func advance_player(Player: Card.Suspect) -> Card.Suspect:
-	#return (((Player as int) + 1) % Card.Suspect.size()) as Card.Suspect
-	
-	if (game_board.current_player+1 >= len(game_board.active_players)):
-		game_board.current_player = 0
-		
-	else:
-		game_board.current_player+=1
-	return game_board.active_players[game_board.current_player].ident
+func advance_player(current_player: int) -> int:
+	return (current_player + 1) % players.size()
 
 
 
@@ -131,24 +114,41 @@ func room(_player: Card.Suspect) -> Card.Room:
 	return Card.Room.size() as Card.Room
 
 
-func is_npc(index: int) -> bool:
-	return not self._real_player_lut[index]
+func is_npc(p: int) -> bool:
+	return players[p].is_class("NPC")
 
 #endregion
 
+#region Setup
 
-func setup(real_players: Array[Card.Suspect]) -> void:
-	self._real_player_lut.resize(
-		Card.Suspect.size()
-	)
-
-	for idx in range(Card.Suspect.size()):
-		self._real_player_lut[idx] = idx in real_players
-
+func setup(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]) -> void:
 	# Initialize card lookup tables.
 	Card.set_all_lut()
 	
 	# gameboard stuff
-	setup_real_players(Card.Suspect.values())
-	place_players(4)
+	var available_sus = setup_real_players(real_players, peer_ids)
+	setup_npcs(npc_behaviors, available_sus)
+	place_players()
 	game_loop()
+
+# returns unused suspects
+func setup_real_players(real_players: Array[Card.Suspect], peer_ids: Array[int]) -> Array[Card.Suspect]:
+	var unused: Array[Card.Suspect]
+	for sus in Card.Suspect.values():
+		unused.append(sus)
+	for i in range(len(real_players)):
+		players.append(Player.HumanPlayer.new(game_board.PLAYER_COLORS[real_players[i]], real_players[i], peer_ids[i]))
+		unused.remove_at(unused.find(real_players[i]))
+	return unused
+		
+func setup_npcs(npc_behaviors: Array[int], available_sus: Array[Card.Suspect]) -> void:
+	for behavior in npc_behaviors:
+		if (available_sus.is_empty()):
+			return
+		var sus = available_sus.pop_back()
+		if behavior == PopupNPCSetup.NPCBehavior.RANDOM:
+			players.append(RandomNPC.new(game_board.PLAYER_COLORS[sus], sus))
+		elif behavior == PopupNPCSetup.NPCBehavior.STRATEGIC:
+			players.append(StrategicNPC.new(game_board.PLAYER_COLORS[sus], sus))
+
+#endregion

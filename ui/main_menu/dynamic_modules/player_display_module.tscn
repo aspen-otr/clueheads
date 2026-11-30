@@ -23,7 +23,7 @@ size_flags_vertical = 4
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=1453686175]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.03
+size_flags_stretch_ratio = 0.1
 
 [node name="PlayerNumber" type="Label" parent="HBoxContainer/PanelContainer" unique_id=1633803250]
 layout_mode = 2
@@ -47,10 +47,16 @@ layout_mode = 2
 text = "Player..."
 text_overrun_behavior = 3
 
+[node name="CharSelect" type="Button" parent="HBoxContainer/PanelContainer2/HBoxContainer/PanelContainer" unique_id=1039118161]
+layout_mode = 2
+theme_type_variation = &"HiddenButton"
+
 [node name="ReadyStatus" type="Button" parent="HBoxContainer/PanelContainer2/HBoxContainer" unique_id=1188868288]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.08
 mouse_filter = 2
 theme_type_variation = &"Checkbox"
+theme_override_colors/font_color = Color(1, 1, 1, 0)
 toggle_mode = true
+text = "Ready"

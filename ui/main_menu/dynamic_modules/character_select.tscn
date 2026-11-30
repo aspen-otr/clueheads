@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://8ki3gemrvgd0"]
+
+[ext_resource type="Theme" uid="uid://dwwkxidyppeaj" path="res://ui/main_menu/themes/menu_theme.tres" id="1_m8ge1"]
+[ext_resource type="Script" uid="uid://k555uy2srmry" path="res://ui/main_menu/dynamic_modules/character_select.gd" id="2_m4vin"]
+
+[node name="CharacterSelect" type="HBoxContainer" unique_id=1976211621]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_m8ge1")
+script = ExtResource("2_m4vin")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1549163543]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="CharSelect" type="Button" parent="HBoxContainer" unique_id=1488820166]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+text = "Char"
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=362688899]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"EmptyPanel"

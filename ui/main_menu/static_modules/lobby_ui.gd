@@ -20,6 +20,8 @@ var player_count: int:
 	get:
 		return player_ready.size()
 
+var suspects = [0, 1, 2, 3, 4, 5]
+
 func _ready() -> void:
 	# misc signal functions
 	Lobby.client_chat_update.connect(update_chat_log)
@@ -48,6 +50,7 @@ func lobby_open() -> void:
 		display_ready(player_ready)
 	else:
 		ready_button.visible = true
+		start_button.visible = false
 	update_chat_log()
 	if SavedData.can_chat == false:
 		chat_input.visible = false

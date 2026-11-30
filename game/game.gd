@@ -121,24 +121,24 @@ func is_npc(p: int) -> bool:
 
 #region Setup
 
-func setup(real_players: Array[Card.Suspect], npc_behaviors: Array[int]) -> void:
+func setup(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]) -> void:
 	# Initialize card lookup tables.
 	Card.set_all_lut()
 	
 	# gameboard stuff
-	var available_sus = setup_real_players(real_players)
+	var available_sus = setup_real_players(real_players, peer_ids)
 	setup_npcs(npc_behaviors, available_sus)
 	place_players()
 	game_loop()
 
 # returns unused suspects
-func setup_real_players(real_players: Array[Card.Suspect]) -> Array[Card.Suspect]:
+func setup_real_players(real_players: Array[Card.Suspect], peer_ids: Array[int]) -> Array[Card.Suspect]:
 	var unused: Array[Card.Suspect]
 	for sus in Card.Suspect.values():
 		unused.append(sus)
-	for p in real_players:
-		players.append(Player.HumanPlayer.new(game_board.PLAYER_COLORS[p], p))
-		unused.remove_at(unused.find(p))
+	for i in range(len(real_players)):
+		players.append(Player.HumanPlayer.new(game_board.PLAYER_COLORS[real_players[i]], real_players[i], peer_ids[i]))
+		unused.remove_at(unused.find(real_players[i]))
 	return unused
 		
 func setup_npcs(npc_behaviors: Array[int], available_sus: Array[Card.Suspect]) -> void:

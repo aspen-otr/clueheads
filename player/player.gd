@@ -32,6 +32,12 @@ func get_matching_cards(suggestion: Set) -> Array[Card]:
 
 
 class HumanPlayer extends Player:
+	var peer_id: int
+	
+	func _init(p_player_color: Color, ident_: Card.Suspect, peer_id_: int):
+		super(p_player_color, ident_)
+		peer_id = peer_id_
+	
 	func pick_from_cards(cards_available: Array[Card]) -> Card:
 		return await Popups.popup_single_choice(cards_available)
 

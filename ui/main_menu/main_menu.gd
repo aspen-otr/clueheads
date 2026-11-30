@@ -12,10 +12,14 @@ var current_display
 @export var main_menu_buttons: MainMenuButtons
 @export var lobby_buttons: LobbyButtons
 @export var lobby_ui: LobbyUI
+@export var options: Options
+@export var multiplayer_info: MultiplayerInfo
 @export var fade: Panel
 @onready var npc_setup_popup: PopupNPCSetup = $PopupNPCSetup
 
 var selected_npc_behaviors: Array[int] = []
+
+var connecting: bool = false
 
 func _ready() -> void:
 	main_menu_buttons.host_button.pressed.connect(open_host)
@@ -25,18 +29,24 @@ func _ready() -> void:
 	main_menu_buttons.options_button.pressed.connect(open_options)
 
 	lobby_buttons.back_pressed.connect(close_lobby_buttons)
-	lobby_buttons.name_updated.connect(update_client_name)
 	lobby_buttons.host_game.pressed.connect(host_lobby)
 	lobby_buttons.join_game.pressed.connect(join_lobby)
-
+	
+	options.back_button.pressed.connect(close_options)
+	
 	lobby_ui.close_lobby.connect(leave_lobby)
-
+	
+	multiplayer_info.name_input.text_changed.connect(update_client_name)
+	
 	current_display = display.MAIN
+	multiplayer_info.name_input.set_text(SavedData.player_name)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if lobby_buttons.visible:
+		if lobby_buttons.visible and !connecting:
 			close_lobby_buttons()
+		elif options.visible:
+			close_options()
 
 #region : ui display
 func open_host() -> void:
@@ -54,7 +64,13 @@ func open_join() -> void:
 	current_display = display.JOIN
 
 func open_options() -> void:
-	push_error("Unimplemented")
+	fade.visible = true
+	options.visible = true
+
+func close_options() -> void:
+	fade.visible = false
+	options.visible = false
+	
 
 func close_lobby_buttons() -> void:
 	fade.visible = false
@@ -67,10 +83,14 @@ func close_lobby_buttons() -> void:
 	var display_name = Lobby.client_name
 	if display_name == "Player":
 		display_name = ""
-	lobby_buttons.host_name_input.set_text(display_name)
-	lobby_buttons.join_name_input.set_text(display_name)
 
 func open_lobby() -> void:
+	if SavedData.can_chat == null:
+		var age_ask = await Popups.popup_yn("Are you over 13?")
+		if age_ask == Popups.PopupYN.YES:
+			SavedData.can_chat = true
+		else:
+			SavedData.can_chat = false
 	close_lobby_buttons()
 	main_menu_buttons.visible = false
 	lobby_ui.visible = true
@@ -126,13 +146,23 @@ func join_lobby() -> void:
 			return
 
 	var error = Lobby.join_game(address, port)
-
+	
 	if error:
 		printerr(error)
+		Popups.popup_info("Something went wrong", "")
 		return
-	else:
-		open_lobby()
-
+	
+	connecting = true
+	lobby_buttons.start_join_loading()
+	var result = await Lobby.connection_result
+	connecting = false
+	lobby_buttons.stop_join_loading()
+	if !result:
+		Popups.popup_info("Connection failed", "Could not connect to server")
+		return
+	
+	open_lobby()
+	
 	var player_name = lobby_buttons.join_name_input.text
 	if !player_name:
 		player_name = "Player"
@@ -148,6 +178,7 @@ func quit_game() -> void:
 	get_tree().quit()
 
 func update_client_name(new_text: String) -> void:
-	Lobby.client_name = new_text
+	print_debug("Test")
+	SavedData.player_name = new_text
 
 #endregion

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Lobby="*uid://dv2xy2vetyon7"
 Popups="*uid://ihynpbig6t2e"
+SavedData="*uid://dor08ifl4rycw"
 
 [display]
 

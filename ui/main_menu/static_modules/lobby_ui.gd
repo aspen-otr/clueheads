@@ -14,11 +14,13 @@ const DISPLAY_MODULE = preload("uid://2mrtcpc6dmkr")
 @export var chat_input: LineEdit
 
 var player_ready: Dictionary[int, bool]
+var chat_display_index: int = 0
 
 func _ready() -> void:
 	# misc signal functions
 	Lobby.client_chat_update.connect(update_chat_log)
-
+	Lobby.client_chat_clear.connect(clear_chat)
+	
 	# Host signal functions
 	Lobby.player_connected.connect(on_new_connection)
 	Lobby.player_disconnected.connect(on_client_disconnect)
@@ -42,6 +44,10 @@ func lobby_open() -> void:
 	else:
 		ready_button.visible = true
 	update_chat_log()
+	if SavedData.can_chat == false:
+		chat_input.visible = false
+	else:
+		chat_input.visible = true
 
 @rpc("call_local")
 func display_player(given):
@@ -60,7 +66,7 @@ func display_player(given):
 
 @rpc("call_local")
 func clear_player(id: int):
-	Lobby.message_host(str("Player ID: ", id, "has been cleared"))
+	Lobby.message_host(str("Player ID: ", id, " has been cleared"))
 	for i in player_display.get_children():
 		if i is PlayerDisplayModule:
 			if i.peer_id == id:
@@ -73,17 +79,27 @@ func clear_all_players():
 
 func close_lobby_ui():
 	clear_all_players()
-	Lobby.update_chat("", true)
+	Lobby.clear_chat()
 	player_ready.clear()
 	ready_button.button_pressed = false
 	close_lobby.emit()
 
 @rpc
 func update_chat_log():
-	chat_display.set_text(Lobby.client_info.chat)
+	while chat_display_index < Lobby.client_info.chat.size():
+		var i = Lobby.client_info.chat[chat_display_index]
+		if i[1]:
+			chat_display.push_color(i[1])
+		chat_display.append_text(i[0])
+		chat_display.pop_all()
+		chat_display_index += 1
+
+func clear_chat():
+	chat_display.clear()
+	chat_display_index = 0
 
 func send_msg(new_message):
-	Lobby.update_chat.rpc(str(" - (", Lobby.client_info.number, ") ", Lobby.client_name, ": ", new_message))
+	Lobby.send_msg.rpc(str("(", Lobby.client_info.number, ") ", Lobby.client_name, ": ", new_message))
 	chat_input.clear()
 
 @rpc("call_local")
@@ -100,7 +116,7 @@ func display_ready(states: Dictionary[int, bool]):
 #region : host functions
 func on_new_connection(id: int) -> void:
 	# new player catchup
-	Lobby.update_chat.rpc_id(id, "Connection Successful")
+	Lobby.send_info.rpc_id(id, "Connection Successful")
 	for i in Lobby.local_states:
 		if i != id:
 			display_player.rpc_id(id, LocalGameState.encode(Lobby.local_states[i]))
@@ -109,7 +125,7 @@ func on_new_connection(id: int) -> void:
 	display_player.rpc(LocalGameState.encode(new_player_data))
 	for i in Lobby.local_states:
 		if i != id:
-			Lobby.update_chat.rpc_id(i, str("(", new_player_data.number, ") ", new_player_data.name, " has joined the lobby"))
+			Lobby.send_info.rpc_id(i, str("(", new_player_data.number, ") ", new_player_data.name, " has joined the lobby"))
 	player_ready[id] = false
 	check_ready()
 	display_ready.rpc_id(id, player_ready)
@@ -117,7 +133,7 @@ func on_new_connection(id: int) -> void:
 func on_client_disconnect(id: int) -> void:
 	clear_player.rpc(id)
 	var dc_data = Lobby.dc_states[id]
-	Lobby.update_chat(str("(", dc_data.number, ") ", dc_data.name, " has left the lobby"))
+	Lobby.send_info(str("(", dc_data.number, ") ", dc_data.name, " has left the lobby"), Color.CRIMSON)
 	player_ready.erase(id)
 	check_ready()
 
@@ -129,7 +145,6 @@ func update_ready(new_state: bool) -> void:
 	display_ready.rpc(player_ready)
 
 func check_ready() -> void:
-	print_debug("checking ready")
 	if player_ready.size() > 1:
 		if !player_ready.values().has(false):
 			start_button.disabled = false
@@ -142,6 +157,7 @@ func check_ready() -> void:
 func on_server_disconnect() -> void:
 	clear_all_players()
 	close_lobby_ui()
+	Popups.popup_info("Disconnected", "You have been disconnected from the lobby")
 
 func set_ready(new_state: bool):
 	update_ready.rpc_id(1, new_state)

@@ -1,14 +1,16 @@
-#TODO: authentication
 extends Node
+
+enum ChatType {INFO, MSG}
 
 signal lobby_created()
 signal player_connected(peer_id)
 signal player_disconnected(peer_id)
 signal server_disconnected()
 signal connection_failed()
+signal connection_result(result)
 
 signal client_chat_update()
-
+signal client_chat_clear()
 
 const PORT: int = 7000
 const DEFAULT_IP: String = "127.0.0.1" # IP defaults to local host
@@ -17,10 +19,10 @@ const MAX_CLIENTS: int = 6 # According to Clue rules
 # Player's game state data
 var client_info: LocalGameState
 var client_name: String = "":
-	get:
-		if client_name.is_empty():
+	get: 
+		if SavedData.player_name.is_empty():
 			return "Player"
-		return client_name
+		return SavedData.player_name
 
 # Host's authoritative data. Not initialized on non-host clients
 var master_data: MasterGameState
@@ -58,7 +60,7 @@ func create_game(given_port):
 	master_data.client_data[client_info.id] = client_info
 
 	lobby_created.emit()
-	update_chat("Lobby created successfully")
+	send_info("Lobby created successfully")
 
 func close_game():
 	kick.rpc()
@@ -68,11 +70,12 @@ func join_game(address: String = "", given_port = null):
 		address = DEFAULT_IP
 	if !given_port:
 		given_port = PORT
-
+	
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_client(address, PORT)
 	if error:
 		return error
+
 	multiplayer.multiplayer_peer = peer
 
 func remove_player():
@@ -112,18 +115,30 @@ func get_client_name() -> String:
 
 # updates a client's local_data chat string
 @rpc("call_local", "any_peer")
-func update_chat(msg: String, reset: bool = false) -> void:
-	if reset:
-		client_info.chat = ""
-	client_info.chat += str(msg, "\n")
+func send_info(msg: String, col = Color.WEB_GRAY) -> void:
+	client_info.chat.append([msg, col])
+	client_info.chat.append(["\n", null])
 	client_chat_update.emit()
+
+@rpc("call_local", "any_peer", "unreliable", 1)
+func send_msg(msg: String) -> void:
+	if !SavedData.can_chat:
+		return
+	client_info.chat.append([msg, Color.WHITE])
+	client_info.chat.append(["\n", null])
+	client_chat_update.emit()
+
+@rpc("call_local", "any_peer")
+func clear_chat() -> void:
+	client_info.chat.clear()
+	client_chat_clear.emit()
 
 func message_host(message: String):
 	if !multiplayer.is_server():
 		msg_rpc.rpc_id(1, message)
 	else:
 		print_debug(str("Message sent to self: ", message))
-@rpc("any_peer", "call_local")
+@rpc("any_peer", "call_local", "unreliable", 1)
 func msg_rpc(message: String):
 	print()
 	prints("Client", multiplayer.get_remote_sender_id(), "has sent message:")
@@ -151,9 +166,12 @@ func on_player_disconnect(id: int) -> void:
 func on_connect() -> void:
 	message_host("I have connected")
 	register_player.rpc_id(1, client_name)
+	connection_result.emit(true)
 
 func on_connection_fail() -> void:
+	print_debug("Connection failed")
 	connection_failed.emit()
+	connection_result.emit(false)
 
 func on_server_disconnect() -> void:
 	server_disconnected.emit()

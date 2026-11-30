@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c2j4h6v3t7k0d" path="res://ui/main_menu/static_modules/lobby_ui.tscn" id="3_8uxxo"]
 [ext_resource type="PackedScene" uid="uid://b3ti3xqdbgpex" path="res://ui/main_menu/static_modules/multiplayer_info.tscn" id="3_joh67"]
 [ext_resource type="Theme" uid="uid://dwwkxidyppeaj" path="res://ui/main_menu/themes/menu_theme.tres" id="3_wk0pr"]
+[ext_resource type="PackedScene" path="res://ui/popups/popup_npc_setup.tscn" id="4_npc"]
 [ext_resource type="PackedScene" uid="uid://ch8t86af2df7t" path="res://ui/main_menu/static_modules/options.tscn" id="7_u184e"]
 
 [node name="MainMenu" type="Control" unique_id=899120849 node_paths=PackedStringArray("main_menu_buttons", "lobby_buttons", "lobby_ui", "options", "multiplayer_info", "fade")]
@@ -77,3 +78,5 @@ layout_mode = 1
 
 [node name="Options" parent="." unique_id=2054732314 instance=ExtResource("7_u184e")]
 layout_mode = 1
+
+[node name="PopupNPCSetup" parent="." unique_id=1153633228 instance=ExtResource("4_npc")]

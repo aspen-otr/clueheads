@@ -71,6 +71,7 @@ func move_player(p_player: int, destination: Array):
 			board_grid[p_player_coords[0]][p_player_coords[1]].occupied_by = -1
 		board_grid[destination[0]][destination[1]].occupied_by = p_player
 		active_players[p_player].player_coords = destination
+		active_players[p_player].current_room = Card.generate_room_card(get_tile(destination).room_type)
 
 func change_Board_tile(coords: Array, p_Board_tile: Board_tile ) -> void:
 	var x = coords[0] + p_Board_tile.tile_x
@@ -320,7 +321,7 @@ func highlight_path():
 				
 				
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
 		if (hovered_tile_coords[0] != -1 and hovered_tile_coords[1] != -1):
 			var clicked_tile = get_tile(hovered_tile_coords)
@@ -361,9 +362,9 @@ func _draw() -> void:
 	if board_width == 0 or board_height == 0:
 		return
 	var window_size: Vector2i = get_window().size
-	tile_size = (window_size.x / 2) / board_width
-	offset_x = (window_size.x / 4)- (tile_size * board_width)/16
-	offset_y = (window_size.y / 2) - (tile_size * board_height)/2
+	tile_size = (window_size.x / 5) / board_width
+	offset_x = (window_size.x / 10)- (tile_size * board_width)/16
+	offset_y = (window_size.y / 5) - (tile_size * board_height)/2
 
 #draw board
 	for x in range(board_width):
@@ -378,7 +379,7 @@ func _draw() -> void:
 				# flip y axis
 				var screen_x = x * tile_size + offset_x
 				var screen_y = (board_height - 1 - y) * tile_size + offset_y
-				var cell_rect = Rect2(screen_x, screen_y, tile_size, tile_size)
+				var cell_rect = Rect2i(screen_x, screen_y, tile_size, tile_size)
 
 				draw_rect(cell_rect, fill_color, true)
 				draw_rect(cell_rect, Color.BLACK, false, 1.0)

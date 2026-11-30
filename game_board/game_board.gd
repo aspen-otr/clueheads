@@ -49,6 +49,15 @@ const ROOM_NAMES = {
 	Board_tile.ROOM_TYPE.STAIRCASE: "STAIRS"
 }
 
+const PLAYER_COLORS = {
+	Card.Suspect.MissScarlett: Color.RED,
+	Card.Suspect.ColonelMustard: Color.YELLOW,
+	Card.Suspect.ProfessorPlum: Color.PURPLE,
+	Card.Suspect.MrGreen: Color.GREEN,
+	Card.Suspect.MrsPeacock: Color.BLUE,
+	Card.Suspect.DrOrchid: Color.HOT_PINK
+}
+
 func get_room_by_type(target_type: Board_tile.ROOM_TYPE) -> Room:
 	for current_room in active_rooms:
 		if (current_room.room_type == target_type):

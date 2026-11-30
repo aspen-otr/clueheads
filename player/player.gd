@@ -3,7 +3,7 @@
 extends Node2D
 
 var player_coords: Array
-var player_hand: Vector2
+var player_hand: Array[Card]
 var player_color: Color
 signal room_changed(player, new_room)
 signal card_shown(player, card)

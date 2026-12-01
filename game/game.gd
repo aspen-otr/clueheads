@@ -67,6 +67,8 @@ func game_loop():
 			awaiting_player_move = false
 			if players[current_player].current_room != null:
 				await suggest([players[current_player].current_room])
+			if await Popups.popup_yn("Would you like to make a FINAL accusation?") == Popups.PopupYN.YES:
+				await accuse()
 
 		advance_player()
 
@@ -98,8 +100,10 @@ func suggest(locked_options: Array[Card] = []) -> void:
 
 
 func accuse():
-	pass
-
+	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
+	if guess == null:
+		return
+	verify_accusation(guess)
 
 func disprove(_suggestion: Set) -> Variant:
 	# [Card.Suspect, Card]
@@ -116,6 +120,12 @@ func disprove(_suggestion: Set) -> Variant:
 		)
 
 	return []
+
+func verify_accusation(_accusation: Set):
+	# TODO: check with the deck if an accusation is correct.
+	# If it is: current_player is the winner
+	# If it isn't: current_player is "kicked out"
+	pass
 
 
 #region Utility instance functions

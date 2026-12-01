@@ -15,6 +15,6 @@ func pick_card_to_show(suggestion: Set) -> Card:
 
 func pick_square_to_move_to(possible_squares):
 	if possible_squares.is_empty():
-		return null
+		return []
 
 	return possible_squares.pick_random()

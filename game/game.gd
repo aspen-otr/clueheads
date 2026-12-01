@@ -52,12 +52,12 @@ func advance_player() -> int:
 func game_loop():
 	while true:
 		
-		turn_started.emit(self.current_player)
+		turn_started.emit(current_player)
 		roll_dice()
 		game_board.queue_redraw()
-		if self.is_npc(self.current_player):
-			pass
-		elif self.is_client(self.current_player):
+		if self.is_npc(current_player):
+			await npc_turn(current_player)
+		elif self.is_client(current_player):
 			pass
 		else:
 			awaiting_player_move = true
@@ -79,6 +79,12 @@ func roll_dice() -> int:
 
 	return last_roll_total
 
+func npc_turn(npc: int):
+	await get_tree().create_timer(1.0).timeout
+	var targets = game_board.valid_targets(npc, last_roll_total)
+	var selected_target = players[npc].pick_square_to_move_to(targets)
+	game_board.move_player(npc, selected_target)
+	await get_tree().create_timer(1.0).timeout
 
 func suggest():
 	pass

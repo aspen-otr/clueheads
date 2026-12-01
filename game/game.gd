@@ -17,6 +17,8 @@ var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
+var deck: Deck
+
 @onready var game_board: Node2D = $GameBoard 
 
 
@@ -138,10 +140,16 @@ func setup(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behavior
 	# Initialize card lookup tables.
 	Card.set_all_lut()
 	
-	# gameboard stuff
+	# player setup
 	var available_sus = setup_real_players(real_players, peer_ids)
 	setup_npcs(npc_behaviors, available_sus)
 	place_players()
+	
+	# other setup
+	deal_cards()
+	players[0].show_cards()
+	
+	# start game
 	game_loop()
 
 # returns unused suspects
@@ -163,5 +171,10 @@ func setup_npcs(npc_behaviors: Array[int], available_sus: Array[Card.Suspect]) -
 			players.append(RandomNPC.new(game_board.PLAYER_COLORS[sus], sus))
 		elif behavior == PopupNPCSetup.NPCBehavior.STRATEGIC:
 			players.append(StrategicNPC.new(game_board.PLAYER_COLORS[sus], sus))
+
+func deal_cards() -> void:
+	deck = Deck.new()
+	for i in range(len(players)):
+		players[i].cards = deck.deal_to_player(len(players), i)
 
 #endregion

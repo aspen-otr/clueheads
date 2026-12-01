@@ -27,6 +27,9 @@ func set_cards(new_cards: Array[Card]) -> void:
 func get_matching_cards(suggestion: Set) -> Array[Card]:
 	return cards.filter(suggestion.has)
 
+func show_cards() -> void:
+	Popups.enable_card_display(cards)
+
 @abstract func pick_card_to_show(suggestion: Set) -> Card # Index of card returned.
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
 

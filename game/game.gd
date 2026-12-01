@@ -65,7 +65,9 @@ func game_loop():
 			awaiting_player_move = true
 			await move_completed
 			awaiting_player_move = false
-						
+			if players[current_player].current_room != null:
+				await suggest([players[current_player].current_room])
+
 		advance_player()
 
 
@@ -88,8 +90,11 @@ func npc_turn(npc: int):
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
 
-func suggest():
-	pass
+func suggest(locked_options: Array[Card] = []) -> void:
+	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
+	if guess == null:
+		return
+	disprove(guess)
 
 
 func accuse():

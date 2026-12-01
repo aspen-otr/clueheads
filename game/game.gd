@@ -40,8 +40,10 @@ func complete_current_move() -> void:
 #endregion Static functions
 
 
-func advance_player(current_player: int) -> int:
-	return (current_player + 1) % players.size()
+func advance_player() -> int:
+	self.current_player = (current_player + 1) % players.size()
+	game_board.current_player = self.current_player
+	return self.current_player
 
 
 
@@ -50,17 +52,19 @@ func advance_player(current_player: int) -> int:
 func game_loop():
 	while true:
 		
-		turn_started.emit(current_player)
+		turn_started.emit(self.current_player)
 		roll_dice()
 		game_board.queue_redraw()
 		if self.is_npc(self.current_player):
+			pass
+		elif self.is_client(self.current_player):
 			pass
 		else:
 			awaiting_player_move = true
 			await move_completed
 			awaiting_player_move = false
-			
-		self.current_player = advance_player(self.current_player)
+						
+		advance_player()
 
 
 func roll_dice() -> int:
@@ -115,7 +119,10 @@ func room(_player: Card.Suspect) -> Card.Room:
 
 
 func is_npc(p: int) -> bool:
-	return players[p].is_class("NPC")
+	return players[p] is NPC
+
+func is_client(p: int) -> bool:
+	return players[p] is Player.HumanPlayer and players[p].peer_id > 1
 
 #endregion
 

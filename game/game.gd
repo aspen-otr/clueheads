@@ -19,6 +19,8 @@ var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
+var _real_player_lut: Array[bool] = []
+
 var deck: Deck
 var accusation_answer: Dictionary[Card.Type, int]
 
@@ -30,17 +32,14 @@ func place_players():
 		game_board.active_players.append(p)
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
-
-
-#region Static functions
+	for idx in range(Card.Suspect.size()):
+		self._real_player_lut[idx] = idx in real_players
 
 
 func complete_current_move() -> void:
 	if awaiting_player_move:
 		move_completed.emit()
-
-
-#endregion Static functions
+		awaiting_player_move = false
 
 
 func advance_player() -> int:

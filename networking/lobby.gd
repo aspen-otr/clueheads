@@ -35,6 +35,8 @@ var dc_states: Dictionary[int, LocalGameState]:
 	get:
 		return master_data.disconnected_data
 
+var game: Game
+
 func _ready():
 	multiplayer.peer_connected.connect(on_player_connect)
 	multiplayer.peer_disconnected.connect(on_player_disconnect)

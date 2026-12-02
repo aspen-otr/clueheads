@@ -124,9 +124,10 @@ func start_game(
 	real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]
 ) -> void:
 	visible = false
-	game = game_scene.instantiate()
-	get_tree().root.add_child(game)
-	game.setup(real_players, peer_ids, npc_behaviors)
+
+	Lobby.game = game_scene.instantiate()
+	get_tree().root.add_child(Lobby.game)
+	Lobby.game.setup(real_players, peer_ids, npc_behaviors)
 
 
 func launch_singleplayer() -> void:

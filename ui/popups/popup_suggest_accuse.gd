@@ -72,7 +72,7 @@ func _suggest_pressed():
 		if guess_type == Popups.PopupSuggestAccuse.ACCUSATION:
 			visible = false
 			exclusive = false
-			confirmation = await Popups.popup_yn("Are you sure you want to make an accusation?")
+			confirmation = await Popups.popup_yn("Are you sure? Accusations are FINAL!")
 			exclusive = true
 			visible = true
 		if (confirmation == Popups.PopupYN.YES):

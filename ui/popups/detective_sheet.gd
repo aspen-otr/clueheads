@@ -15,7 +15,7 @@ const ICONS = {
 }
 
 func _init() -> void:
-	sections = { "Rooms": ["Library", "Conservatory", "Kitchen"], "Weapons": ["Candlestick", "Revolver"], "Suspects": ["Miss Scarlett", "Colonel Mustard", "Dr. Orchid"] }
+	set_sections()
 	items.clear()
 	states.clear()
 	for key in sections:
@@ -25,6 +25,14 @@ func _init() -> void:
 	for index in range(len(items)):
 		states.append(State.UNKNOWN)
 
+func set_sections() -> void:
+	for type in Set.types:
+		var header: String = Card.Type.keys()[type].capitalize()
+		var body: Array[String]
+		for b in Card.TYPE_VALS[type]:
+			body.append(b.capitalize())
+		sections.set(header, body)
+
 func enable_detective_sheet() -> void:
 	for item in items:
 		if ignore.get(item, false):
@@ -33,13 +41,12 @@ func enable_detective_sheet() -> void:
 			list.add_item(item, ICONS[State.UNKNOWN], false)
 	if not list.item_clicked.is_connected(_handle_item_clicked):
 		list.item_clicked.connect(_handle_item_clicked)
-		print("Connected")
 	visible = true
 
 func _handle_item_clicked(idx: int, _pos: Vector2, _mbi: int):
-	print("Clicked ", idx)
-	states[idx] = (states[idx] + 1) % State.size() as State
-	list.set_item_icon(idx, ICONS[states[idx]])
+	if _mbi == MouseButton.MOUSE_BUTTON_LEFT and not ignore.get(items[idx], false):
+		states[idx] = (states[idx] + 1) % State.size() as State
+		list.set_item_icon(idx, ICONS[states[idx]])
 
 func _show_sheet() -> void:
 	$ShowBtn.visible = false

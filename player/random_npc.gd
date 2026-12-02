@@ -18,3 +18,11 @@ func pick_square_to_move_to(possible_squares):
 		return []
 
 	return possible_squares.pick_random()
+	
+# TODO: make a suggestion in the current room
+func make_suggestion(room: Card) -> Set:
+	return null
+	
+# TODO: check if the NPC wants to make a final accusation
+func make_accusation() -> Set:
+	return null

@@ -32,7 +32,8 @@ func show_cards() -> void:
 
 @abstract func pick_card_to_show(suggestion: Set) -> Card # Index of card returned.
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
-
+@abstract func make_suggestion(room: Card) -> Set
+@abstract func make_accusation() -> Set
 
 class HumanPlayer extends Player:
 	var peer_id: int
@@ -55,3 +56,11 @@ class HumanPlayer extends Player:
 	func pick_square_to_move_to(possible_squares):
 		# Allow clicking on board.
 		return []
+		
+	# TODO: check if player wants to make a suggestion
+	func make_suggestion(room: Card) -> Set:
+		return null
+		
+	# TODO: check if player wants to make an accusation
+	func make_accusation() -> Set:
+		return null

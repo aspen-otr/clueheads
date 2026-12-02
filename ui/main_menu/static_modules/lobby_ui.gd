@@ -6,6 +6,8 @@ signal start_game(p_count)
 
 const DISPLAY_MODULE = preload("uid://2mrtcpc6dmkr")
 
+@export var character_select: CharacterSelect
+
 @export var start_button: Button
 @export var back_button: Button
 @export var ready_button: Button
@@ -19,8 +21,6 @@ var chat_display_index: int = 0
 var player_count: int:
 	get:
 		return player_ready.size()
-
-var suspects = [0, 1, 2, 3, 4, 5]
 
 func _ready() -> void:
 	# misc signal functions
@@ -41,6 +41,9 @@ func _ready() -> void:
 	start_button.pressed.connect(launch_game)
 
 #region : general functions
+func open_char_select(vert) -> void:
+	character_select.position.y = vert
+	character_select.visible = true
 
 func lobby_open() -> void:
 	if multiplayer.is_server():
@@ -71,6 +74,7 @@ func display_player(given):
 	new_module.peer_id = player.id
 	new_module.player_name.set_text(player.name)
 	new_module.player_number.set_text(str(player.number))
+	new_module.char_select_pressed.connect(open_char_select)
 
 @rpc("call_local")
 func clear_player(id: int):

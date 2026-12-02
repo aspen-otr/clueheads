@@ -2,8 +2,9 @@
 
 [ext_resource type="Theme" uid="uid://dwwkxidyppeaj" path="res://ui/main_menu/themes/menu_theme.tres" id="1_gsmdt"]
 [ext_resource type="Script" uid="uid://bqau211hnmiv" path="res://ui/main_menu/static_modules/lobby_ui.gd" id="2_yswxk"]
+[ext_resource type="PackedScene" uid="uid://8ki3gemrvgd0" path="res://ui/main_menu/dynamic_modules/character_select.tscn" id="3_avgv6"]
 
-[node name="LobbyUi" type="Control" unique_id=232959536 node_paths=PackedStringArray("start_button", "back_button", "ready_button", "player_display", "chat_display", "chat_input")]
+[node name="LobbyUi" type="Control" unique_id=232959536 node_paths=PackedStringArray("character_select", "start_button", "back_button", "ready_button", "player_display", "chat_display", "chat_input")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,6 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_gsmdt")
 script = ExtResource("2_yswxk")
+character_select = NodePath("CharacterSelect")
 start_button = NodePath("HBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons/StartButton")
 back_button = NodePath("HBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons/BackButton")
 ready_button = NodePath("HBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons/ReadyButton")
@@ -91,3 +93,14 @@ layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.07
 keep_editing_on_text_submit = true
+
+[node name="CharacterSelect" parent="." unique_id=1976211621 instance=ExtResource("3_avgv6")]
+visible = false
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 57.0
+offset_bottom = 31.0
+grow_horizontal = 1
+grow_vertical = 1

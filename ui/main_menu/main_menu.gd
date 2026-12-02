@@ -139,7 +139,7 @@ func launch_multiplayer() -> void:
 	# Game scene creation / NPC decision-making is outside the supplied UI ZIP.
 	# Have your game controller connect to game_setup_selected to start the game.
 	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
-	start_game(selected_character)
+	start_game(selected_character, Lobby.local_states.keys(), npc_behaviors)
 	
 func host_lobby() -> void:
 	var port = lobby_buttons.host_port_input.text

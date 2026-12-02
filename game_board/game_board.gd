@@ -72,15 +72,13 @@ func get_tile(cords: Array) -> Board_tile:
 
 
 func move_player(p_player: int, destination: Array):
-	
-	if (game.last_roll_total+1 >= current_player_path_length):
-		var p_player_coords
-		if (active_players[p_player].player_coords != [-1,-1]):
-			p_player_coords = active_players[p_player].player_coords
-			board_grid[p_player_coords[0]][p_player_coords[1]].occupied_by = -1
-		board_grid[destination[0]][destination[1]].occupied_by = p_player
-		active_players[p_player].player_coords = destination
-		active_players[p_player].current_room = Card.generate_room_card(get_tile(destination).room_type)
+	var p_player_coords
+	if (active_players[p_player].player_coords != [-1,-1]):
+		p_player_coords = active_players[p_player].player_coords
+		board_grid[p_player_coords[0]][p_player_coords[1]].occupied_by = -1
+	board_grid[destination[0]][destination[1]].occupied_by = p_player
+	active_players[p_player].player_coords = destination
+	active_players[p_player].current_room = Card.generate_room_card(get_tile(destination).room_type)
 
 func change_Board_tile(coords: Array, p_Board_tile: Board_tile ) -> void:
 	var x = coords[0] + p_Board_tile.tile_x
@@ -185,6 +183,16 @@ func is_path_valid(die_roll: int, path: Vector2) -> bool:
 	#
 	var is_path_valid
 	return is_path_valid
+	
+# TODO: needs to return all spaces that the specified player
+# can reach with the specified die roll.
+# This is for use with NPCs.
+func valid_targets(p_player: int, die_roll: int) -> Array:
+	var valid: Array
+	for i in range(board_width):
+		for j in range(board_height):
+			valid.append([i, j])
+	return valid
 
 func return_euclidian_dist(x1:int, y1:int, x2:int, y2:int):
 	return sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
@@ -280,7 +288,7 @@ func highlight_path():
 	var screen_x = hovered_tile_coords[0] * tile_size + offset_x
 	var screen_y = (board_height - 1 - hovered_tile_coords[1]) * tile_size + offset_y
 	var target_tile = get_tile(hovered_tile_coords)
-	if (target_tile != null):
+	if (game.awaiting_player_move and target_tile != null):
 		#cursor will not highlight over the staircase because players cant move to the staircase
 		if (target_tile.room_type != Board_tile.ROOM_TYPE.STAIRCASE):
 			if (hovered_tile_coords != active_players[current_player].player_coords):
@@ -331,15 +339,16 @@ func highlight_path():
 				
 
 func _input(event: InputEvent) -> void:
-	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+	if (game.awaiting_player_move and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
 		if (hovered_tile_coords[0] != -1 and hovered_tile_coords[1] != -1):
 			var clicked_tile = get_tile(hovered_tile_coords)
 			if (clicked_tile != null and clicked_tile.is_valid):
 				if (clicked_tile.room_type != Board_tile.ROOM_TYPE.STAIRCASE):
 					if (clicked_tile.occupied_by == -1):
-						move_player(current_player, hovered_tile_coords)
-						queue_redraw()
-						game.complete_current_move()
+						if (game.last_roll_total+1 >= current_player_path_length):
+							move_player(current_player, hovered_tile_coords)
+							queue_redraw()
+							game.complete_current_move()
 
 func _process(_delta: float) -> void:
 	if (tile_size <= 0): 

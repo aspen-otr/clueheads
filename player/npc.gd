@@ -28,7 +28,7 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 
 
-@abstract func pick_square_to_move_to(possible_squares)
+@abstract func pick_square_to_move_to(possible_squares: Array) -> Array
 
 func show_card(suggestion: Set) -> Card:
 	var matching = get_matching_cards(suggestion)

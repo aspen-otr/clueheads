@@ -6,8 +6,9 @@
 [ext_resource type="Script" uid="uid://c814cmtcq5fcy" path="res://ui/popups/popup_info.gd" id="3_b7pcm"]
 [ext_resource type="Script" uid="uid://cmp7lswt0cm74" path="res://ui/popups/popup_single_choice.gd" id="4_lb26h"]
 [ext_resource type="Script" uid="uid://bq3cv4q4fwvst" path="res://ui/popups/card_display.gd" id="5_b7pcm"]
-
 [ext_resource type="PackedScene" path="res://ui/popups/popup_npc_setup.tscn" id="6_npc"]
+[ext_resource type="Script" uid="uid://0afdq2jut78k" path="res://ui/popups/detective_sheet.gd" id="8_wy68p"]
+[ext_resource type="StyleBox" uid="uid://taijbad26e0t" path="res://ui/popups/detective_sheet_stylebox.tres" id="9_x0yqu"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_0r1bn"]
 font_size = 32
@@ -23,7 +24,10 @@ font_color = Color(0, 0, 0, 1)
 [sub_resource type="LabelSettings" id="LabelSettings_a7wfa"]
 font_size = 32
 
+[sub_resource type="Theme" id="Theme_g21k3"]
+
 [node name="Popups" type="Control" unique_id=942190368]
+z_index = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,7 +40,7 @@ script = ExtResource("1_y7xdp")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=266537817]
 
-[node name="PopupNPCSetup" parent="CanvasLayer" instance=ExtResource("6_npc")]
+[node name="PopupNPCSetup" parent="CanvasLayer" unique_id=2123112369 instance=ExtResource("6_npc")]
 unique_name_in_owner = true
 
 [node name="PopupYN" type="Window" parent="CanvasLayer" unique_id=1195537575]
@@ -324,6 +328,67 @@ grow_horizontal = 0
 grow_vertical = 0
 text = "Show Cards"
 
+[node name="DetectiveSheet" type="Control" parent="CanvasLayer" unique_id=899348782]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("8_wy68p")
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer/DetectiveSheet" unique_id=1472838313]
+custom_minimum_size = Vector2(450, 600)
+layout_mode = 0
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 39.0
+offset_bottom = 39.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = SubResource("Theme_g21k3")
+theme_override_styles/panel = ExtResource("9_x0yqu")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/DetectiveSheet/Panel" unique_id=653441181]
+layout_mode = 2
+
+[node name="HideBtn" type="Button" parent="CanvasLayer/DetectiveSheet/Panel/VBoxContainer" unique_id=1572037383]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Hide"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/DetectiveSheet/Panel/VBoxContainer" unique_id=256745788]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemList" type="ItemList" parent="CanvasLayer/DetectiveSheet/Panel/VBoxContainer/ScrollContainer" unique_id=1481758949]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hovered_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hovered_selected_color = Color(0, 0, 0, 1)
+theme_override_colors/font_selected_color = Color(0, 0, 0, 1)
+theme_override_styles/panel = ExtResource("9_x0yqu")
+theme_override_styles/focus = ExtResource("9_x0yqu")
+theme_override_styles/hovered = ExtResource("9_x0yqu")
+theme_override_styles/hovered_selected = ExtResource("9_x0yqu")
+theme_override_styles/hovered_selected_focus = ExtResource("9_x0yqu")
+theme_override_styles/selected = ExtResource("9_x0yqu")
+theme_override_styles/selected_focus = ExtResource("9_x0yqu")
+theme_override_styles/cursor_unfocused = ExtResource("9_x0yqu")
+theme_override_styles/cursor = ExtResource("9_x0yqu")
+allow_reselect = true
+auto_width = true
+auto_height = true
+
+[node name="ShowBtn" type="Button" parent="CanvasLayer/DetectiveSheet" unique_id=1256127645]
+visible = false
+layout_mode = 1
+offset_right = 129.0
+offset_bottom = 31.0
+text = "Detective Sheet"
+
 [connection signal="pressed" from="CanvasLayer/PopupYN/Contents/Buttons/YesBtn" to="CanvasLayer/PopupYN" method="_yes_pressed"]
 [connection signal="pressed" from="CanvasLayer/PopupYN/Contents/Buttons/NoBtn" to="CanvasLayer/PopupYN" method="_no_pressed"]
 [connection signal="pressed" from="CanvasLayer/PopupInfo/Contents/OkBtn" to="CanvasLayer/PopupInfo" method="_on_ok_btn_pressed"]
@@ -331,3 +396,5 @@ text = "Show Cards"
 [connection signal="pressed" from="CanvasLayer/PopupSuggestAccuse/Contents/Buttons/CancelBtn" to="CanvasLayer/PopupSuggestAccuse" method="_cancel_pressed"]
 [connection signal="pressed" from="CanvasLayer/CardDisplay/CardHand/Cards/HideBtn" to="CanvasLayer/CardDisplay" method="_hide_cards"]
 [connection signal="pressed" from="CanvasLayer/CardDisplay/ShowCardsBtn" to="CanvasLayer/CardDisplay" method="_show_cards"]
+[connection signal="pressed" from="CanvasLayer/DetectiveSheet/Panel/VBoxContainer/HideBtn" to="CanvasLayer/DetectiveSheet" method="_hide_sheet"]
+[connection signal="pressed" from="CanvasLayer/DetectiveSheet/ShowBtn" to="CanvasLayer/DetectiveSheet" method="_show_sheet"]

@@ -12,6 +12,8 @@ var awaiting_player_move: bool = false
 var players: Array[Player]
 
 var current_player: int = 0
+var game_finished: bool = false
+var eliminated_players: Array[int] = []
 
 var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
@@ -52,7 +54,10 @@ func advance_player() -> int:
 
 
 func game_loop():
-	while true:
+	while not game_finished:
+		if current_player in eliminated_players:
+			advance_player()
+			continue
 		
 		turn_started.emit(current_player)
 		roll_dice()
@@ -70,7 +75,8 @@ func game_loop():
 			if await Popups.popup_yn("Would you like to make a FINAL accusation?") == Popups.PopupYN.YES:
 				await accuse()
 
-		advance_player()
+		if not game_finished:
+			advance_player()
 
 
 func roll_dice() -> int:
@@ -91,6 +97,16 @@ func npc_turn(npc: int):
 	var selected_target = players[npc].pick_square_to_move_to(targets)
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
+	
+	if not players[npc] is RandomNPC:
+		return
+	var opponent: RandomNPC = players[npc] as RandomNPC
+	var accusation: Set = opponent.choose_accusation()
+	if accusation != null:
+		verify_accusation(accusation)
+		for card in accusation.cards:
+			card.free()
+		accusation.free()
 
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
@@ -121,11 +137,34 @@ func disprove(_suggestion: Set) -> Variant:
 
 	return []
 
-func verify_accusation(_accusation: Set):
-	# TODO: check with the deck if an accusation is correct.
-	# If it is: current_player is the winner
-	# If it isn't: current_player is "kicked out"
-	pass
+func verify_accusation(accusation: Set):
+	
+	var correct: bool = accusation.cards.size() == deck.case_file.cards.size()
+	for guessed in accusation.cards:
+		var matched: bool = false
+		for answer in deck.case_file.cards:
+			if guessed.type == answer.type and guessed.pretty() == answer.pretty():
+				matched = true
+				break
+		if not matched:
+			correct = false
+			break
+
+	var name_text: String = Card.Suspect.keys()[players[current_player].ident]
+	var guess_text: String = ""
+	for card in accusation.cards:
+		guess_text += card.pretty() + " | "
+	if correct:
+		game_finished = true
+		Popups.popup_info("Game over", name_text + " wins!\n" + guess_text)
+	else:
+		if current_player not in eliminated_players:
+			eliminated_players.append(current_player)
+		print(name_text + " made an incorrect accusation: " + guess_text)
+		if eliminated_players.size() == players.size():
+			game_finished = true
+			Popups.popup_info("Game over", "No players remain.")
+
 
 
 #region Utility instance functions

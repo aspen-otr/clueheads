@@ -197,9 +197,28 @@ func is_path_valid(die_roll: int, path: Vector2) -> bool:
 # This is for use with NPCs.
 func valid_targets(p_player: int, die_roll: int) -> Array:
 	var valid: Array
-	for i in range(board_width):
-		for j in range(board_height):
-			valid.append([i, j])
+	var player_coords: Array = active_players[p_player].player_coords
+	
+	var min_x: int = max(0, player_coords[0] - die_roll)
+	var max_x: int = min(board_width - 1, player_coords[0] + die_roll)
+	var min_y: int = max(0, player_coords[1] - die_roll)
+	var max_y: int = min(board_height - 1, player_coords[1] + die_roll)
+	
+	for i in range(min_x, max_x+1):
+		for j in range(min_y, max_y+1):
+			if ([i, j] == player_coords):
+				continue
+
+			var tile = get_tile([i, j])
+			if (tile == null or not tile.is_valid):
+				continue
+			
+			if (get_tile([i, j]).is_valid):
+				var tile_room_type = tile.room_type
+				if (tile_room_type == Board_tile.ROOM_TYPE.HALLWAY or tile_room_type == Board_tile.ROOM_TYPE.DOOR):
+					var path: Array = find_path(player_coords, [i, j])
+					if (not path.is_empty() and path.size() <= die_roll):
+						valid.append([i, j])
 	return valid
 
 func return_euclidian_dist(x1:int, y1:int, x2:int, y2:int):

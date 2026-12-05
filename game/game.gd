@@ -23,19 +23,19 @@ var last_roll_total: int = 0
 
 func place_human_players(num_players):
 	if (num_players > len(game_board.active_players) - 6): 
-		num_players = game_board.active_players - 6
+		num_players = len(game_board.active_players) - 6
 	for i in range(num_players):
 		var suspect: Card.Suspect = i as Card.Suspect
-		game_board.active_players.append(Player.HumanPlayer.new(suspect))
+		game_board.active_players.append(Player.HumanPlayer.new(suspect, 1))
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
 		
 func place_NPC_players(num_players):
 	if (num_players > len(game_board.active_players) - 6): 
-		num_players = game_board.active_players - 6
+		num_players = len(game_board.active_players) - 6
 	for i in range(num_players):
 		var suspect: Card.Suspect = i as Card.Suspect
-		game_board.active_players.append(NPC.new(suspect))
+		#game_board.active_players.append(NPC.new(suspect))
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
 

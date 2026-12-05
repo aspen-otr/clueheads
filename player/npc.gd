@@ -9,7 +9,7 @@ extends Player
 
 
 func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
-	super(p_player_color, ident_) 
+	super(ident_) 
 	character_name = Card.Suspect.keys()[ident_]
 
 func set_cards(new_cards: Array[Card]) -> void:

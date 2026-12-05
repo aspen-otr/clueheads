@@ -4,7 +4,7 @@ extends Control
 # Connect to this signal to create the actual game scene after NPC selection.
 signal game_setup_selected(human_player_count: int, npc_behaviors: Array[int])
 var game_scene = preload("res://game/game.tscn")
-var game: Node2D
+var game: Game
 
 # i scrapped what i was originally going to do with these
 # but they might be useful later, so i'm keeping them

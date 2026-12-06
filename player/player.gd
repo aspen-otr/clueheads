@@ -13,17 +13,11 @@ var ident: Card.Suspect
 var is_NPC: bool
 var character_name: String = "Unknown"
 var current_room: Card = null
-var player_color: Dictionary[String, Color] = {
-	"MissScarlett": Color(1.0, 0.0, 0.0, 1.0),
-	"ColonelMustard": Color(0.918, 1.0, 0.216, 1.0),
-	"ProfessorPlum": Color(0.639, 0.365, 0.929, 1.0),
-	"MrGreen": Color(0.0, 1.0, 0.0, 1.0),
-	"MrsPeacock": Color(0.008, 0.09, 1.0, 1.0),
-	"DrOrchid": Color(1.0, 0.0, 0.588, 1.0)
-}
+var player_color: Color
 
 
-func _init(ident_: Card.Suspect):
+func _init(p_player_color: Color, ident_: Card.Suspect):
+	player_color = p_player_color
 	self.ident = ident_
 	player_coords = [-1,-1]
 	
@@ -45,8 +39,8 @@ func get_matching_cards(suggestion: Set) -> Array[Card]:
 class HumanPlayer extends Player:
 	var peer_id: int
 	
-	func _init(ident_: Card.Suspect, peer_id_: int):
-		super(ident_)
+	func _init(p_player_color: Color, ident_: Card.Suspect, peer_id_: int):
+		super(p_player_color, ident_)
 		peer_id = peer_id_
 	
 	

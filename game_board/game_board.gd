@@ -12,14 +12,7 @@ var spawn_tile_coords: Array
 var active_players: Array[Player]
 var current_player: int = 0
 var current_player_path_length = 0
-var player_color: Dictionary[String, Color] = {
-	"MissScarlett": Color(1.0, 0.0, 0.0, 1.0),
-	"ColonelMustard": Color(0.918, 1.0, 0.216, 1.0),
-	"ProfessorPlum": Color(0.639, 0.365, 0.929, 1.0),
-	"MrGreen": Color(0.0, 1.0, 0.0, 1.0),
-	"MrsPeacock": Color(0.008, 0.09, 1.0, 1.0),
-	"DrOrchid": Color(1.0, 0.0, 0.588, 1.0)
-}
+
 
 var tile_size: float = 0.0
 var offset_x: float = 0.0
@@ -445,7 +438,7 @@ func _draw() -> void:
 		
 		# 3. Draw the circle using the centered coordinates
 		var ident_string: String = Card.Suspect.keys()[active_players[i]]
-		draw_circle(Vector2(center_x, center_y), tile_size / 3.0, player_color[ident_string])
+		draw_circle(Vector2(center_x, center_y), tile_size / 3.0, PLAYER_COLORS[ident_string])
 		
 	#align Labels
 	for current_room in active_rooms:

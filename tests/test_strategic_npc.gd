@@ -1,29 +1,26 @@
 extends GutTest
 
+@onready var game_board: Node2D = $GameBoard 
 
 func _make_suspect_card(suspect: Card.Suspect) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.SUSPECT
-	card.suspect = suspect
+	var card := Card.new(Card.Type.SUSPECT, suspect)
+	 
 	return card
 
 
 func _make_room_card(room: Card.Room) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.ROOM
-	card.room = room
+	var card := Card.new( Card.Type.ROOM, room)
 	return card
 
 
 func _make_weapon_card(weapon: Card.Weapon) -> Card:
-	var card := Card.new()
-	card.type = Card.Type.WEAPON
-	card.weapon = weapon
+	var card := Card.new(Card.Type.WEAPON, weapon)
 	return card
 
 
 func test_pick_card_to_show_prefers_previously_shown_matching_card() -> void:
-	var npc := StrategicNPC.new(Card.Suspect.ProfessorPlum)
+	var ident = Card.Suspect.ProfessorPlum
+	var npc := StrategicNPC.new(game_board.PLAYER_COLOR[ident], ident)
 	var suspect := _make_suspect_card(Card.Suspect.MissScarlett)
 	var weapon := _make_weapon_card(Card.Weapon.Rope)
 	var room := _make_room_card(Card.Room.Library)
@@ -46,7 +43,8 @@ func test_pick_card_to_show_prefers_previously_shown_matching_card() -> void:
 
 
 func test_show_card_remembers_newly_shown_card() -> void:
-	var npc := StrategicNPC.new(Card.Suspect.MrGreen)
+	var ident = Card.Suspect.ProfessorPlum
+	var npc := StrategicNPC.new(game_board.PLAYER_COLOR[ident], ident)
 	var held_weapon := _make_weapon_card(Card.Weapon.LeadPipe)
 	var suspect := _make_suspect_card(Card.Suspect.ColonelMustard)
 	var room := _make_room_card(Card.Room.Hall)
@@ -69,10 +67,11 @@ func test_show_card_remembers_newly_shown_card() -> void:
 
 
 func test_showing_same_card_twice_does_not_duplicate_history() -> void:
-	var npc := StrategicNPC.new(Card.Suspect.MrsPeacock)
+	var ident = Card.Suspect.MrsPeacock
+	var npc := StrategicNPC.new(game_board.PLAYER_COLOR[ident], ident)
 	var held_weapon := _make_weapon_card(Card.Weapon.Knife)
 	var suspect := _make_suspect_card(Card.Suspect.DrOrchid)
-	var room := _make_room_card(Card.Room.DiningRoom)
+	var room := _make_room_card(Card.Room.Dining)
 	var hand: Array[Card] = [held_weapon]
 	var suggestion_cards: Array[Card] = [suspect, room, held_weapon]
 	var suggestion := Set.new(suggestion_cards)
@@ -92,7 +91,8 @@ func test_showing_same_card_twice_does_not_duplicate_history() -> void:
 
 
 func test_pick_square_to_move_to_chooses_first_available_square() -> void:
-	var npc := StrategicNPC.new(Card.Suspect.MissScarlett)
+	var ident = Card.Suspect.MissScarlett
+	var npc := StrategicNPC.new(game_board.PLAYER_COLOR[ident], ident)
 	var possible_squares := ["Study", "Kitchen", "Lounge"]
 
 	var selected_square = npc.pick_square_to_move_to(possible_squares)

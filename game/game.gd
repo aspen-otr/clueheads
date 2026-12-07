@@ -19,8 +19,6 @@ var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
-var _real_player_lut: Array[bool] = []
-
 var deck: Deck
 var accusation_answer: Dictionary[Card.Type, int]
 
@@ -32,8 +30,6 @@ func place_players():
 		game_board.active_players.append(p)
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
-	for idx in range(Card.Suspect.size()):
-		self._real_player_lut[idx] = idx in real_players
 
 
 func complete_current_move() -> void:
@@ -124,7 +120,7 @@ func accuse():
 func disprove(guess: Set):
 	var id = multiplayer.get_remote_sender_id()
 	# We can't use advance_player because it changes the board itself.
-	var player_to_disprove = (((self.current_player as int) + 1) % player_count) as Card.Suspect
+	var player_to_disprove = (((self.current_player as int) + 1) % players.size()) as Card.Suspect
 	var did_send = false
 	while player_to_disprove != self.current_player:
 		if self.is_npc(player_to_disprove):
@@ -132,8 +128,9 @@ func disprove(guess: Set):
 		else:
 			var pid = self.players[player_to_disprove].peer_id
 			self.conn.ask_player_to_disprove(pid, guess)
-			var sent = await disprove_response_received
-			if sent is not null:
+			var sent = await conn.disprove_response_received
+			
+			if sent != null:
 				did_send = true
 				# TODO: Implement this function
 				# Lobby.game.reveal_card.rpc_id(id, pid, sent)

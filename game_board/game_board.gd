@@ -430,11 +430,14 @@ func _draw() -> void:
 	if board_width == 0 or board_height == 0:
 		return
 	var window_size: Vector2i = get_window().size
+
 	tile_size = 24
 	#offset_x = (window_size.x / 10)- (tile_size * board_width)/16
 	#offset_y = (window_size.y / 5) - (tile_size * board_height)/2
 	offset_x = -board_width/2*tile_size
 	offset_y = -board_width/2*tile_size
+
+
 
 #draw board
 	for x in range(board_width):

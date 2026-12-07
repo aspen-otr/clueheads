@@ -124,6 +124,7 @@ func suggest(locked_options: Array[Card] = []) -> void:
 
 
 
+
 func accuse():
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
 	if guess == null:
@@ -187,6 +188,11 @@ func verify_accusation(guess: Set):
 			return
 	game_finished = true
 	Lobby.con.end_accusation(true)
+
+		
+	return []
+	
+
 
 
 #region Utility instance functions

@@ -49,15 +49,10 @@ func advance_player() -> int:
 
 
 func game_loop():
-<<<<<<< HEAD
 	while not game_finished:
 		if current_player in eliminated_players:
 			advance_player()
 			continue
-		
-=======
-	while true:
->>>>>>> b48cfd3 (Disprove minutiae (SQUASH PLEASE))
 		turn_started.emit(current_player)
 		roll_dice()
 		game_board.queue_redraw()
@@ -96,7 +91,7 @@ func npc_turn(npc: int):
 	var selected_target = players[npc].pick_square_to_move_to(targets)
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
-	
+
 	var opponent: NPC = players[npc] as NPC
 	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
@@ -106,52 +101,61 @@ func npc_turn(npc: int):
 		accusation.free()
 
 
-
-
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(
 		Popups.PopupSuggestAccuse.SUGGESTION, locked_options
 	)
 	if guess == null:
 		return
-	disprove(guess)
-
-
+	conn.start_suggestion(guess)
+	disprove.rpc_id(1, guess)
 
 
 func accuse():
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
 	if guess == null:
 		return
-	verify_accusation(guess)
+	conn.start_accusation(guess)
+	verify_accusation.rpc_id(1, guess)
+	var is_correct = await conn.accusation_checked
+
 
 @rpc("any_peer", "call_local")
-func disprove(suggestion: Set):
+func disprove(guess: Set):
 	var id = multiplayer.get_remote_sender_id()
 	# We can't use advance_player because it changes the board itself.
 	var player_to_disprove = (((self.current_player as int) + 1) % player_count) as Card.Suspect
+	var did_send = false
 	while player_to_disprove != self.current_player:
-		var disprove_id = Lobby.local_states.keys()[player_to_disprove]
-		disprove_locally.rpc_id(disprove_id, suggestion)
-		if disprove_choice != null:
-			break
-		player_to_disprove = (((player_to_disprove as int) + 1) % player_count) as Card.Suspect
-	reveal_card.rpc_id(id, player_to_disprove, disprove_choice)
+		if self.is_npc(player_to_disprove):
+			pass
+		else:
+			var pid = self.players[player_to_disprove].peer_id
+			self.conn.ask_player_to_disprove(pid, guess)
+			var sent = await disprove_response_received
+			if sent is not null:
+				did_send = true
+				# TODO: Implement this function
+				# Lobby.game.reveal_card.rpc_id(id, pid, sent)
+				var to_suspect = self.players[self.current_player].ident
+				var from_suspect = self.players[player_to_disprove].ident
+				self.conn.announce_card_received(to_suspect, from_suspect)
+				break
+	if not did_send:
+		Lobby.game.reveal_card.rpc_id(id, -1, null)
+	self.conn.end_suggestion()
 
 
 @rpc("any_peer", "call_local")
-func disprove_locally(suggestion: Set):
-	var choice = await this_player.pick_card_to_show(suggestion)
-	set_disprove_choice.rpc_id(1, choice)
-
-	return []
-
-
-func verify_accusation(_accusation: Set):
-	# TODO: check with the deck if an accusation is correct.
-	# If it is: current_player is the winner
-	# If it isn't: current_player is "kicked out"
-	pass
+func verify_accusation(guess: Set):
+	if not multiplayer.is_server():
+		return  # Bro IDK.
+	for card in guess.cards:
+		if not self.deck.case_file.has(card):
+			self.conn.end_accusation(false)
+			# TODO: Kick out player here.
+			return
+	self.conn.end_accusation(true)
 
 
 #region Utility instance functions
@@ -196,7 +200,7 @@ func setup(
 	deal_cards()
 	players[0].show_cards()
 	Popups.enable_detective_sheet()
-	
+
 	game_loop()
 
 

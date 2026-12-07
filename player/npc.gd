@@ -2,10 +2,22 @@
 class_name NPC
 extends Player
 
+enum State {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
 
-
-
-
+#npc detective sheet
+var room_detective_sheet: Dictionary[Card.Room, State]
+var suspect_detective_sheet: Dictionary[Card.Suspect, State]
+var weapon_detective_sheet: Dictionary[Card.Weapon, State]
+var detective_sheet: Dictionary[Card.Type, Dictionary] ={
+	Card.Type.SUSPECT: suspect_detective_sheet,
+	Card.Type.WEAPON: weapon_detective_sheet,
+	Card.Type.ROOM: room_detective_sheet,
+}
+func init_detective_sheet() -> void:
+	for type: Card.Type in Card.TYPE_VALS:
+		var enum_dictionary: Dictionary = Card.TYPE_VALS[type]
+		for enum_value: int in enum_dictionary.values():
+			detective_sheet[type][enum_value] = []
 
 
 func _init(p_player_color: Color, ident_: Card.Suspect) -> void:

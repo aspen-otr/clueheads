@@ -36,6 +36,7 @@ var dc_states: Dictionary[int, LocalGameState]:
 		return master_data.disconnected_data
 
 var game: Game = Game.new()
+var con: Connector = Connector.new()
 
 func _ready():
 	multiplayer.peer_connected.connect(on_player_connect)
@@ -45,6 +46,7 @@ func _ready():
 	multiplayer.server_disconnected.connect(on_server_disconnect)
 
 	client_info = LocalGameState.new()
+	add_child(con)
 
 #region : Scene specific functions
 func create_game(given_port):

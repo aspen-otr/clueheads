@@ -200,7 +200,7 @@ func join_lobby() -> void:
 
 	open_lobby()
 
-	var player_name = lobby_buttons.join_name_input.text
+	var player_name = multiplayer_info.name_input.text
 	if !player_name:
 		player_name = "Player"
 	Lobby.client_name = player_name

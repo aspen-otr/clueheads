@@ -49,8 +49,10 @@ func game_loop():
 		if current_player in eliminated_players:
 			advance_player()
 			continue
+		Lobby.con.start_turn(players[current_player].ident)
 		turn_started.emit(current_player)
 		roll_dice()
+		Lobby.con.send_dice_roll(last_dice_roll)
 		game_board.queue_redraw()
 		if self.is_npc(current_player):
 			await npc_turn(current_player)
@@ -103,7 +105,7 @@ func suggest(locked_options: Array[Card] = []) -> void:
 	)
 	if guess == null:
 		return
-	conn.start_suggestion(guess)
+	Lobby.con.start_suggestion(guess)
 	disprove.rpc_id(1, guess)
 
 
@@ -111,36 +113,46 @@ func accuse():
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
 	if guess == null:
 		return
-	conn.start_accusation(guess)
+	Lobby.con.start_accusation(guess)
 	verify_accusation.rpc_id(1, guess)
-	var is_correct = await conn.accusation_checked
+	var is_correct = await Lobby.con.accusation_checked
 
 
 @rpc("any_peer", "call_local")
 func disprove(guess: Set):
 	var id = multiplayer.get_remote_sender_id()
 	# We can't use advance_player because it changes the board itself.
-	var player_to_disprove = (((self.current_player as int) + 1) % players.size()) as Card.Suspect
-	var did_send = false
+	var player_to_disprove = (current_player + 1) % players.size()
+	var send = null
 	while player_to_disprove != self.current_player:
 		if self.is_npc(player_to_disprove):
-			pass
-		else:
-			var pid = self.players[player_to_disprove].peer_id
-			self.conn.ask_player_to_disprove(pid, guess)
-			var sent = await conn.disprove_response_received
-			
-			if sent != null:
-				did_send = true
-				# TODO: Implement this function
-				# Lobby.game.reveal_card.rpc_id(id, pid, sent)
-				var to_suspect = self.players[self.current_player].ident
-				var from_suspect = self.players[player_to_disprove].ident
-				self.conn.announce_card_received(to_suspect, from_suspect)
+			send = players[player_to_disprove].pick_card_to_show(guess)
+			if send != null:
+				var to_suspect = players[self.current_player].ident
+				var from_suspect = players[player_to_disprove].ident
+				if not is_npc(current_player):
+					Lobby.con.show_card(
+						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
+					)
+				Lobby.con.announce_card_received(from_suspect, to_suspect)
 				break
-	if not did_send:
-		Lobby.game.reveal_card.rpc_id(id, -1, null)
-	self.conn.end_suggestion()
+		else:
+			var pid = players[player_to_disprove].peer_id
+			Lobby.con.ask_player_to_disprove(pid, guess)
+			send = await Lobby.con.disprove_response_received
+
+			if send != null:
+				var to_suspect = players[current_player].ident
+				var from_suspect = players[player_to_disprove].ident
+				if not is_npc(current_player):
+					Lobby.con.show_card(
+						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
+					)
+				Lobby.con.announce_card_received(from_suspect, to_suspect)
+				break
+		player_to_disprove = (player_to_disprove + 1) % players.size()
+	if send == null:
+		Lobby.con.show_card(id, players.size(), null)
 
 
 @rpc("any_peer", "call_local")
@@ -149,13 +161,21 @@ func verify_accusation(guess: Set):
 		return  # Bro IDK.
 	for card in guess.cards:
 		if not self.deck.case_file.has(card):
-			self.conn.end_accusation(false)
+			Lobby.con.end_accusation(false)
 			# TODO: Kick out player here.
 			return
-	self.conn.end_accusation(true)
+	Lobby.con.end_accusation(true)
 
 
 #region Utility instance functions
+
+
+func local_player() -> Player:
+	var this_id = multiplayer.get_unique_id()
+	for player in players:
+		if player.peer_id == this_id:
+			return player
+	return null
 
 
 func is_in_room(player: Card.Suspect) -> bool:
@@ -187,6 +207,8 @@ func setup(
 ) -> void:
 	# Initialize card lookup tables.
 	Card.set_all_lut()
+
+	Lobby.con.disprove_request_received.connect(_handle_disprove_request)
 
 	# player setup
 	var available_sus = setup_real_players(real_players, peer_ids)
@@ -234,4 +256,11 @@ func deal_cards() -> void:
 	for i in range(len(players)):
 		players[i].cards = deck.deal_to_player(len(players), i)
 
+
 #endregion
+
+
+func _handle_disprove_request(guess: Set):
+	var player = local_player()
+	var card = player.pick_card_to_show(guess)
+	Lobby.con.give_disprove_card(card)

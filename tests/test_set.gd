@@ -2,23 +2,17 @@ extends GutTest
 
 
 func make_suspect_card(suspect: Card.Suspect) -> Card:
-	var card: Card = Card.new()
-	card.type = Card.Type.SUSPECT
-	card.suspect = suspect
+	var card: Card = Card.new(Card.Type.SUSPECT, suspect)
 	return card
 
 
 func make_weapon_card(weapon: Card.Weapon) -> Card:
-	var card: Card = Card.new()
-	card.type = Card.Type.WEAPON
-	card.weapon = weapon
+	var card: Card = Card.new(Card.Type.WEAPON, weapon)
 	return card
 
 
 func make_room_card(room: Card.Room) -> Card:
-	var card: Card = Card.new()
-	card.type = Card.Type.ROOM
-	card.room = room
+	var card: Card = Card.new(Card.Type.ROOM, room)
 	return card
 
 

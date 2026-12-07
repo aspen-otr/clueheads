@@ -8,6 +8,7 @@ signal player_accused(cards: Set)
 signal player_won(player: Card.Suspect)
 signal player_disqualified(player: Card.Suspect)
 signal player_received_card(to_player: Card.Suspect, from_player: Card.Suspect)
+signal player_shown_card(from: Card.Suspect, card: Card)
 signal player_location_updated(player: Card.Suspect, new_location: Array[int])
 signal player_positions_received(positions: Dictionary)
 signal player_kicked_out(player: Card.Suspect)
@@ -20,8 +21,8 @@ signal disprove_response_received(revealed_card: Card)
 signal disprove_cycle_ended
 
 
-func end_turn(player: Card.Suspect):
-	_local_signal.rpc_id(1, "player_turn_ended", player)
+func start_turn(player: Card.Suspect):
+	_local_signal.rpc("player_turn_started", [player])
 
 
 func fetch_player_positions():
@@ -35,22 +36,30 @@ func _fetch_player_positions(send_to: int):
 	var dict = {}
 	for player: Player in Lobby.game.players:
 		dict[player.ident] = player.position
-	_local_signal.rpc_id(send_to, "player_positions_received", dict)
+	_local_signal.rpc_id(send_to, "player_positions_received", [dict])
+
+
+func send_dice_roll(roll: Array):
+	_local_signal.rpc("player_dice_rolled", [roll])
 
 
 func send_position_update(player: Card.Suspect, new_position: Array[int]):
-	_local_signal.rpc("player_location_updated", player, new_position)
+	_local_signal.rpc("player_location_updated", [player, new_position])
 
 
 @rpc("any_peer", "call_local")
-func _local_signal(signal_name: String, args: Array):
+func _local_signal(signal_name: String, args):
 	var real_args: Array = [signal_name]
-	real_args.append_array(args)
+	real_args.append_array(args as Array)
 	emit_signal.callv(real_args)
 
 
+func show_card(peer: int, from: Card.Suspect, card: Card):
+	_local_signal.rpc_id(peer, "player_shown_card", [from, card])
+
+
 func start_suggestion(cards: Set):
-	_local_signal.rpc("player_suggested", cards)
+	_local_signal.rpc("player_suggested", [cards])
 
 
 func end_suggestion():
@@ -58,16 +67,20 @@ func end_suggestion():
 
 
 func start_accusation(cards: Set):
-	_local_signal.rpc("player_accused", cards)
+	_local_signal.rpc("player_accused", [cards])
 
 
 func end_accusation(correct: bool):
-	_local_signal.rpc("accusation_checked", correct)
+	_local_signal.rpc("accusation_checked", [correct])
 
 
 func ask_player_to_disprove(peer: int, guess: Set):
-	_local_signal.rpc_id(peer, "disprove_request_received", guess)
+	_local_signal.rpc_id(peer, "disprove_request_received", [guess])
+
+
+func give_disprove_card(card: Card):
+	_local_signal.rpc_id(1, "disprove_response_received", [card])
 
 
 func announce_card_received(from_player: Card.Suspect, to_player: Card.Suspect):
-	_local_signal.rpc("player_received_card", from_player, to_player)
+	_local_signal.rpc("player_received_card", [from_player, to_player])

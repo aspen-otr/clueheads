@@ -11,20 +11,28 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_m8ge1")
 script = ExtResource("2_m4vin")
-button_box = NodePath("ButtonBox")
-char_select = NodePath("ButtonBox/CharSelect")
+button_box = NodePath("MarginContainer/ButtonBox")
+char_select = NodePath("MarginContainer/ButtonBox/CharSelect")
 
-[node name="ButtonBox" type="HBoxContainer" parent="." unique_id=1549163543]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=43252687]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.5
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
-[node name="CharSelect" type="Button" parent="ButtonBox" unique_id=1488820166]
+[node name="ButtonBox" type="VBoxContainer" parent="MarginContainer" unique_id=688212921]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CharSelect" type="Button" parent="MarginContainer/ButtonBox" unique_id=1488820166]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 text = "Char"
-autowrap_mode = 1
+autowrap_trim_flags = 0
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=362688899]
 layout_mode = 2

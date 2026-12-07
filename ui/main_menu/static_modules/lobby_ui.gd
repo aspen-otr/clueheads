@@ -42,6 +42,9 @@ func _ready() -> void:
 
 #region : general functions
 func open_char_select(vert) -> void:
+	if character_select.visible:
+		character_select.visible = false
+		return
 	character_select.position.y = vert
 	character_select.visible = true
 

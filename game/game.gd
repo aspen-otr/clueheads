@@ -98,9 +98,7 @@ func npc_turn(npc: int):
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
 	
-	if not players[npc] is RandomNPC:
-		return
-	var opponent: RandomNPC = players[npc] as RandomNPC
+	var opponent: NPC = players[npc] as NPC
 	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
 		verify_accusation(accusation)

@@ -18,6 +18,7 @@ var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
 var deck: Deck
+var accusation_answer: Dictionary[Card.Type, int]
 
 @onready var game_board: Node2D = $GameBoard 
 
@@ -92,11 +93,25 @@ func npc_turn(npc: int):
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
 
+
+
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
 	if guess == null:
 		return
 	disprove(guess)
+#initializing accusation answer, must take these cards out 
+#of circulation so they dont end up in someone's hand
+func init_accusation_ans():
+	accusation_answer[Card.Type.SUSPECT] =  randi_range(0, 5)
+	accusation_answer[Card.Type.WEAPON] = randi_range(0, 5)
+	accusation_answer[Card.Type.ROOM] =  randi_range(0, 8)
+func get_weapon_accusation_ans()-> Card.Weapon:
+	return accusation_answer[Card.Type.WEAPON] as Card.Weapon
+func get_suspect_accusation_ans()-> Card.Suspect:
+	return accusation_answer[Card.Type.SUSPECT] as Card.Suspect
+func get_room_accusation_ans()-> Card.Room:
+	return accusation_answer[Card.Type.ROOM] as Card.Room
 
 
 func accuse():
@@ -107,7 +122,7 @@ func accuse():
 
 func disprove(_suggestion: Set) -> Variant:
 	# [Card.Suspect, Card]
-
+	
 	assert(false, "unimplemented")
 
 	var current_disprover: Card.Suspect = game_board.advance_player(
@@ -120,7 +135,7 @@ func disprove(_suggestion: Set) -> Variant:
 		)
 
 	return []
-
+	
 func verify_accusation(_accusation: Set):
 	# TODO: check with the deck if an accusation is correct.
 	# If it is: current_player is the winner

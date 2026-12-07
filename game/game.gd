@@ -163,6 +163,7 @@ func setup(real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behavior
 	# other setup
 	deal_cards()
 	players[0].show_cards()
+	Popups.enable_detective_sheet()
 	
 	# start game
 	game_loop()

@@ -99,6 +99,7 @@ func npc_turn(npc: int):
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
 
+
 	var opponent: NPC = players[npc] as NPC
 	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
@@ -108,14 +109,19 @@ func npc_turn(npc: int):
 		accusation.free()
 
 
+
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(
 		Popups.PopupSuggestAccuse.SUGGESTION, locked_options
 	)
 	if guess == null:
 		return
+
 	Lobby.con.start_suggestion(guess)
 	disprove.rpc_id(1, guess)
+
+	disprove(guess)
+
 
 
 func accuse():
@@ -126,8 +132,12 @@ func accuse():
 	verify_accusation.rpc_id(1, guess)
 
 
+
 func kick_current_player():
 	eliminated_players.append(current_player)
+
+
+
 
 
 @rpc("any_peer", "call_local")
@@ -152,6 +162,7 @@ func disprove(guess: Set):
 			var pid = players[player_to_disprove].peer_id
 			Lobby.con.ask_player_to_disprove(pid, guess)
 			send = await Lobby.con.disprove_response_received
+
 
 			if send != null:
 				var to_suspect = players[current_player].ident

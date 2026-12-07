@@ -28,9 +28,10 @@ font_size = 32
 [sub_resource type="Theme" id="Theme_g21k3"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_mxlsw"]
-font_size = 24
+font_size = 18
 
 [sub_resource type="LabelSettings" id="LabelSettings_wy68p"]
+font_color = Color(0.7476796, 0.7476796, 0.7476796, 1)
 
 [node name="Popups" type="Control" unique_id=942190368]
 z_index = 1

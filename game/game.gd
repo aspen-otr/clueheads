@@ -136,15 +136,12 @@ func disprove(_suggestion: Set) -> Variant:
 	return []
 
 func verify_accusation(accusation: Set):
-	
 	var correct: bool = accusation.cards.size() == deck.case_file.cards.size()
-	for guessed in accusation.cards:
-		var matched: bool = false
-		for answer in deck.case_file.cards:
-			if guessed.type == answer.type and guessed.pretty() == answer.pretty():
-				matched = true
-				break
-		if not matched:
+
+	for card in accusation.cards:
+		if not deck.case_file.cards.any(
+			func(answer): return card.type == answer.type and card.pretty() == answer.pretty()
+		):
 			correct = false
 			break
 

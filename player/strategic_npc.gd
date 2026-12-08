@@ -36,16 +36,21 @@ func show_card(suggestion: Set) -> Card:
 
 	return selected_card
 
-func build_suggestion(current_room: Card.Room) -> Variant:
+
+
+func suggest(current_room: Card.Room) -> Set:
+	var guess: Array[Card] = []
+	guess = build_suggestion(current_room)
+	return Set.new(guess)
+	
+func accuse() -> Set:
+	var guess: Array[Card] = []
+	
+	return Set.new(guess)
+
+func build_suggestion(current_room: Card.Room) -> Array[Card]:
 	var suggestion
 	return suggestion
-
-func suggest(locked_options: Array[Card] = []) -> void:
-	pass
-	
-func accuse():
-	var guess
-	verify_accusation(guess)
 
 
 func mark_clue(type: Card.Type, clue_card: Variant, status: clue_status, holder_index: int) -> void:

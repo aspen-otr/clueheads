@@ -68,8 +68,8 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
 
-@abstract func suggest(locked_options: Array[Card] = []) -> void
-@abstract func accuse()
+@abstract func suggest(current_room: Card.Room) -> Set
+@abstract func accuse() -> Set
 	
 
 func verify_accusation(_accusation: Set):

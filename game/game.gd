@@ -101,7 +101,7 @@ func npc_turn(npc: int):
 
 
 	var opponent: NPC = players[npc] as NPC
-	var accusation: Set = opponent.choose_accusation()
+	var accusation: Set = opponent.accuse()
 	if accusation != null:
 		verify_accusation(accusation)
 		for card in accusation.cards:

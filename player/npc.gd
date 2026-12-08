@@ -7,6 +7,8 @@ extends Player
 #npc detective sheet and decision making variables
 enum clue_status {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
 
+#@onready var game_board: Node2D = $GameBoard 
+
 var npc_room_detective_sheet: Dictionary[Card.Room, Array]
 var npc_suspect_detective_sheet: Dictionary[Card.Suspect, Array]
 var npc_weapon_detective_sheet: Dictionary[Card.Weapon, Array]
@@ -19,23 +21,23 @@ func init_detective_sheet() -> void:
 			Card.Type.SUSPECT:
 				for raw_value in Card.Suspect.values():
 					var suspect_states: Array
-					for i in range(len(npc_suspect_detective_sheet[raw_value as Card.Suspect])):
+					for i in range(6):
 						suspect_states.append(clue_status.UNKNOWN)
 					npc_suspect_detective_sheet[raw_value as Card.Room] = suspect_states
 				npc_detective_sheet[type] = npc_suspect_detective_sheet
 			Card.Type.WEAPON:
 				for raw_value in Card.Weapon.values():
 					var weapon_states: Array
-					for i in range(len(npc_weapon_detective_sheet[raw_value as Card.Weapon])):
+					for i in range(6):
 						weapon_states.append(clue_status.UNKNOWN)
-					npc_weapon_detective_sheet[raw_value as Card.Room] = weapon_states
+					npc_weapon_detective_sheet[raw_value as Card.Weapon] = weapon_states
 				npc_detective_sheet[type] = npc_weapon_detective_sheet
 			Card.Type.ROOM:
 				for raw_value in Card.Room.values():
 					var suspect_states: Array
-					for i in range(len(npc_suspect_detective_sheet[raw_value as Card.Suspect])):
+					for i in range(6):
 						suspect_states.append(clue_status.UNKNOWN)
-					npc_suspect_detective_sheet[raw_value as Card.Suspect]  = suspect_states
+					npc_suspect_detective_sheet[raw_value as Card.Room]  = suspect_states
 				npc_detective_sheet[type] = npc_room_detective_sheet
 
 

@@ -36,26 +36,9 @@ func show_card(suggestion: Set) -> Card:
 
 	return selected_card
 
-func build_suggestion(current_room: Card.Room) -> Dictionary[Card.Type, int]:
-	var suspect_pool: Array = get_clues(Card.Type.SUSPECT, clue_status.UNKNOWN)
-	var weapon_pool: Array = get_clues(Card.Type.WEAPON, clue_status.UNKNOWN)
-
-	# Fallback if a category is already solved: use an OWNED card to bluff/isolate the other slot
-	if (suspect_pool.is_empty() or (behavior == Behavior.CALCULATING and suspect_pool.size() == 1 and weapon_pool.size() > 1)):
-		var owned_suspects := get_clues_in_hand(Card.Type.SUSPECT)
-		if (not owned_suspects.is_empty()):
-			suspect_pool = owned_suspects
-
-	if (weapon_pool.is_empty() or (behavior == Behavior.CALCULATING and weapon_pool.size() == 1 and suspect_pool.size() > 1)):
-		var owned_weapons := get_clues_in_hand(Card.Type.WEAPON)
-		if (not owned_weapons.is_empty()):
-			weapon_pool = owned_weapons
-
-	return {
-		Card.Type.SUSPECT: (suspect_pool.pick_random() if not suspect_pool.is_empty() else Card.Suspect.values().pick_random()) as int,
-		Card.Type.WEAPON: (weapon_pool.pick_random() if not weapon_pool.is_empty() else Card.Weapon.values().pick_random()) as int,
-		Card.Type.ROOM: current_room as int,
-	}
+func build_suggestion(current_room: Card.Room) -> Variant:
+	var suggestion
+	return suggestion
 
 func suggest(locked_options: Array[Card] = []) -> void:
 	pass

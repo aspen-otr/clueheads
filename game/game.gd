@@ -49,6 +49,10 @@ func game_loop():
 		if current_player in eliminated_players:
 			advance_player()
 			continue
+
+		if eliminated_players.size() == players.size() - 1:
+			game_finished = true
+			break
 		Lobby.con.start_turn(players[current_player].ident)
 		turn_started.emit(current_player)
 		roll_dice()
@@ -70,8 +74,10 @@ func game_loop():
 			):
 				await accuse()
 
-		if not game_finished:
-			advance_player()
+		if game_finished:
+			break
+		advance_player()
+	# The current player has won here.
 
 
 func roll_dice() -> int:
@@ -94,6 +100,7 @@ func npc_turn(npc: int):
 	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
 		verify_accusation(accusation)
+		await Lobby.con.accusation_checked
 		for card in accusation.cards:
 			card.free()
 		accusation.free()
@@ -115,7 +122,11 @@ func accuse():
 		return
 	Lobby.con.start_accusation(guess)
 	verify_accusation.rpc_id(1, guess)
-	var is_correct = await Lobby.con.accusation_checked
+	await Lobby.con.accusation_checked
+
+
+func kick_current_player():
+	eliminated_players.append(current_player)
 
 
 @rpc("any_peer", "call_local")
@@ -157,13 +168,12 @@ func disprove(guess: Set):
 
 @rpc("any_peer", "call_local")
 func verify_accusation(guess: Set):
-	if not multiplayer.is_server():
-		return  # Bro IDK.
 	for card in guess.cards:
 		if not self.deck.case_file.has(card):
 			Lobby.con.end_accusation(false)
-			# TODO: Kick out player here.
+			kick_current_player()
 			return
+	game_finished = true
 	Lobby.con.end_accusation(true)
 
 

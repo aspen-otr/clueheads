@@ -20,6 +20,7 @@ var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
 var deck: Deck
+var accusation_answer: Dictionary[Card.Type, int]
 
 @onready var game_board: Node2D = $GameBoard 
 
@@ -106,11 +107,15 @@ func npc_turn(npc: int):
 			card.free()
 		accusation.free()
 
+
+
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
 	if guess == null:
 		return
 	disprove(guess)
+
+
 
 
 func accuse():
@@ -121,7 +126,7 @@ func accuse():
 
 func disprove(_suggestion: Set) -> Variant:
 	# [Card.Suspect, Card]
-
+	
 	assert(false, "unimplemented")
 
 	var current_disprover: Card.Suspect = game_board.advance_player(
@@ -132,34 +137,14 @@ func disprove(_suggestion: Set) -> Variant:
 		current_disprover = game_board.advance_player(
 			current_disprover
 		)
-
+		
 	return []
-
-func verify_accusation(accusation: Set):
-	var correct: bool = accusation.cards.size() == deck.case_file.cards.size()
-
-	for card in accusation.cards:
-		if not deck.case_file.cards.any(
-			func(answer): return card.type == answer.type and card.pretty() == answer.pretty()
-		):
-			correct = false
-			break
-
-	var name_text: String = Card.Suspect.keys()[players[current_player].ident]
-	var guess_text: String = ""
-	for card in accusation.cards:
-		guess_text += card.pretty() + " | "
-	if correct:
-		game_finished = true
-		Popups.popup_info("Game over", name_text + " wins!\n" + guess_text)
-	else:
-		if current_player not in eliminated_players:
-			eliminated_players.append(current_player)
-		print(name_text + " made an incorrect accusation: " + guess_text)
-		if eliminated_players.size() == players.size():
-			game_finished = true
-			Popups.popup_info("Game over", "No players remain.")
-
+	
+func verify_accusation(_accusation: Set):
+	# TODO: check with the deck if an accusation is correct.
+	# If it is: current_player is the winner
+	# If it isn't: current_player is "kicked out"
+	pass
 
 
 #region Utility instance functions

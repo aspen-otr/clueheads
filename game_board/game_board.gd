@@ -13,6 +13,8 @@ var active_players: Array[Player]
 var current_player: int = 0
 var current_player_path_length = 0
 
+var secret_passage_rooms: Array[Array]
+
 var tile_size: float = 0.0
 var offset_x: float = 0.0
 var offset_y: float = 0.0
@@ -132,6 +134,27 @@ func add_board1_spawn_tiles():
 	add_spawn_tile([16, 23])
 	add_spawn_tile([7, 23])
 
+func add_secret_passages():
+	var tile: Board_tile = get_tile([board_width-1, board_height-1])
+	var secret_passage_door1: Room = get_room_by_type(tile.room_type)
+	tile = get_tile([0, 0])
+	var secret_passage_door2: Room = get_room_by_type(tile.room_type)
+	secret_passage_rooms.append([secret_passage_door1, secret_passage_door2])
+	tile = get_tile([0, board_height-1])
+	secret_passage_door1 = get_room_by_type(tile.room_type)
+	tile = get_tile([board_width-1, 0])
+	secret_passage_door2 = get_room_by_type(tile.room_type)
+	secret_passage_rooms.append([secret_passage_door1, secret_passage_door2])
+func check_valid_secret_passage(player_coords: Array) -> int:
+	var player_tile: Board_tile = get_tile(player_coords)
+	var player_room: Room = get_room_by_type(player_tile.room_type)
+	for i in range(len(secret_passage_rooms)):
+		var room_index = secret_passage_rooms[i].find(player_room)
+		if (room_index != -1):
+			room_index = 1 - room_index
+			return active_rooms.find(secret_passage_rooms[i][room_index])
+	return -1
+	
 func initialize_board1() -> void:
 	board_height = 24
 	board_width = 24
@@ -158,6 +181,8 @@ func initialize_board1() -> void:
 	var staircase = Room.create(9, 9, Board_tile.ROOM_TYPE.STAIRCASE)
 	add_room_to_grid(staircase)
 	add_board1_spawn_tiles()
+	add_secret_passages()
+	
 
 func initialize_board2() -> void:
 	board_height = 6
@@ -177,21 +202,32 @@ func initialize_board2() -> void:
 	var kitchen_room = Room.create(18, 0, Board_tile.ROOM_TYPE.KITCHEN)
 	add_room_to_grid(kitchen_room)
 
-func is_path_valid(die_roll: int, path: Vector2) -> bool:
-	#checks whether the path is valid or not (too far, blocked),
-	#and returns a bool to unhandled input
-	#
-	var is_path_valid
-	return is_path_valid
-	
-# TODO: needs to return all spaces that the specified player
-# can reach with the specified die roll.
-# This is for use with NPCs.
+
+
 func valid_targets(p_player: int, die_roll: int) -> Array:
 	var valid: Array
-	for i in range(board_width):
-		for j in range(board_height):
-			valid.append([i, j])
+	var player_coords: Array = active_players[p_player].player_coords
+	
+	var min_x: int = max(0, player_coords[0] - die_roll)
+	var max_x: int = min(board_width - 1, player_coords[0] + die_roll)
+	var min_y: int = max(0, player_coords[1] - die_roll)
+	var max_y: int = min(board_height - 1, player_coords[1] + die_roll)
+	
+	for i in range(min_x, max_x+1):
+		for j in range(min_y, max_y+1):
+			if ([i, j] == player_coords):
+				continue
+
+			var tile = get_tile([i, j])
+			if (tile == null or not tile.is_valid):
+				continue
+			
+			if (get_tile([i, j]).is_valid):
+				var tile_room_type = tile.room_type
+				if (tile_room_type == Board_tile.ROOM_TYPE.HALLWAY or tile_room_type == Board_tile.ROOM_TYPE.DOOR):
+					var path: Array = find_path(player_coords, [i, j])
+					if (not path.is_empty() and path.size() <= die_roll):
+						valid.append([i, j])
 	return valid
 
 func return_euclidian_dist(x1:int, y1:int, x2:int, y2:int):
@@ -288,12 +324,15 @@ func highlight_path():
 	var screen_x = hovered_tile_coords[0] * tile_size + offset_x
 	var screen_y = (board_height - 1 - hovered_tile_coords[1]) * tile_size + offset_y
 	var target_tile = get_tile(hovered_tile_coords)
+	var secret_passage_index: int
 	if (game.awaiting_player_move and target_tile != null):
 		#cursor will not highlight over the staircase because players cant move to the staircase
 		if (target_tile.room_type != Board_tile.ROOM_TYPE.STAIRCASE):
 			if (hovered_tile_coords != active_players[current_player].player_coords):
 				var start_coords = active_players[current_player].player_coords
 				var path = find_path(start_coords, hovered_tile_coords)
+				secret_passage_index = check_valid_secret_passage(start_coords)
+				
 				if !(path.is_empty()):
 					current_player_path_length = len(path)
 				else:
@@ -312,28 +351,36 @@ func highlight_path():
 						draw_rect(cell_rect, Color(0.0, 1.0, 0.0, 1.0), true)
 						draw_rect(cell_rect, Color.BLACK, false, 1.0)
 						
-					else:
-						var hovered_room: Room = get_room_by_type(target_tile.room_type)
-						if (hovered_room != null):
-							var base_x = hovered_room.room_coords[0]
-							var base_y = hovered_room.room_coords[1]
-							
-							for x in range(hovered_room.room_width):
-								for y in range(hovered_room.room_height):
-									if ([x, y] not in hovered_room.hallway_tiles):
-										var grid_x = base_x + x
-										var grid_y = base_y + y
-										
-										screen_x = grid_x * tile_size + offset_x
-										screen_y = (board_height - 1 - grid_y) * tile_size + offset_y
-										
-										var cell_rect = Rect2(screen_x, screen_y, tile_size, tile_size)
-										draw_rect(cell_rect, Color(0.165, 1.0, 0.027, 1.0), true)
-										draw_rect(cell_rect, Color.BLACK, false, 1.0)
+					
 				else:
 					var cell_rect = Rect2(screen_x, screen_y, tile_size, tile_size)
 					draw_rect(cell_rect, Color(0.992, 0.0, 0.0, 1.0), true)
 					draw_rect(cell_rect, Color.BLACK, false, 1.0)
+				
+				var hovered_room: Room = get_room_by_type(target_tile.room_type)
+				if (hovered_room != null):
+					if (hovered_room.room_type != Board_tile.ROOM_TYPE.HALLWAY):
+						
+						var base_x = hovered_room.room_coords[0]
+						var base_y = hovered_room.room_coords[1]
+						
+						for x in range(hovered_room.room_width):
+							for y in range(hovered_room.room_height):
+								if ([x, y] not in hovered_room.hallway_tiles):
+									var grid_x = base_x + x
+									var grid_y = base_y + y
+									
+									screen_x = grid_x * tile_size + offset_x
+									screen_y = (board_height - 1 - grid_y) * tile_size + offset_y
+									
+									var cell_rect = Rect2(screen_x, screen_y, tile_size, tile_size)
+									
+									if (game.last_roll_total+1 >= current_player_path_length or active_rooms.find(hovered_room) == secret_passage_index):
+										draw_rect(cell_rect, Color(0.165, 1.0, 0.027, 1.0), true)
+									else:
+										draw_rect(cell_rect, Color(0.992, 0.0, 0.0, 1.0), true)
+									draw_rect(cell_rect, Color.BLACK, false, 1.0)
+				
 				
 				
 				
@@ -345,7 +392,9 @@ func _input(event: InputEvent) -> void:
 			if (clicked_tile != null and clicked_tile.is_valid):
 				if (clicked_tile.room_type != Board_tile.ROOM_TYPE.STAIRCASE):
 					if (clicked_tile.occupied_by == -1):
-						if (game.last_roll_total+1 >= current_player_path_length):
+						var clicked_tile_room: Room = get_room_by_type(clicked_tile.room_type)
+						var valid_secret_passage: int = active_rooms.find(clicked_tile_room) == check_valid_secret_passage(active_players[current_player].player_coords)
+						if (game.last_roll_total+1 >= current_player_path_length or valid_secret_passage == 1):
 							move_player(current_player, hovered_tile_coords)
 							queue_redraw()
 							game.complete_current_move()
@@ -380,9 +429,9 @@ func _draw() -> void:
 	if board_width == 0 or board_height == 0:
 		return
 	var window_size: Vector2i = get_window().size
-	tile_size = (window_size.x / 5) / board_width
-	offset_x = (window_size.x / 10)- (tile_size * board_width)/16
-	offset_y = (window_size.y / 5) - (tile_size * board_height)/2
+	tile_size = (window_size.x / 3) / board_width
+	offset_x = (window_size.x / 2)- (tile_size * board_width)/2
+	offset_y = (window_size.y / 4) - (tile_size * board_height)/16
 
 #draw board
 	for x in range(board_width):

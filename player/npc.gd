@@ -2,12 +2,14 @@
 class_name NPC
 extends Player
 
-enum State {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
+
 
 #npc detective sheet and decision making variables
-var npc_room_detective_sheet: Dictionary[Card.Room, State]
-var npc_suspect_detective_sheet: Dictionary[Card.Suspect, State]
-var npc_weapon_detective_sheet: Dictionary[Card.Weapon, State]
+enum clue_status {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
+
+var npc_room_detective_sheet: Dictionary[Card.Room, Array]
+var npc_suspect_detective_sheet: Dictionary[Card.Suspect, Array]
+var npc_weapon_detective_sheet: Dictionary[Card.Weapon, Array]
 var npc_detective_sheet: Dictionary[Card.Type, Dictionary] 
 
 func init_detective_sheet() -> void:
@@ -16,16 +18,26 @@ func init_detective_sheet() -> void:
 		match type:
 			Card.Type.SUSPECT:
 				for raw_value in Card.Suspect.values():
-					npc_suspect_detective_sheet[raw_value as Card.Suspect]  = State.UNKNOWN
+					var suspect_states: Array
+					for i in range(len(npc_suspect_detective_sheet[raw_value as Card.Suspect])):
+						suspect_states.append(clue_status.UNKNOWN)
+					npc_suspect_detective_sheet[raw_value as Card.Room] = suspect_states
 				npc_detective_sheet[type] = npc_suspect_detective_sheet
 			Card.Type.WEAPON:
 				for raw_value in Card.Weapon.values():
-					npc_weapon_detective_sheet[raw_value as Card.Weapon] = State.UNKNOWN
+					var weapon_states: Array
+					for i in range(len(npc_weapon_detective_sheet[raw_value as Card.Weapon])):
+						weapon_states.append(clue_status.UNKNOWN)
+					npc_weapon_detective_sheet[raw_value as Card.Room] = weapon_states
 				npc_detective_sheet[type] = npc_weapon_detective_sheet
 			Card.Type.ROOM:
 				for raw_value in Card.Room.values():
-					npc_room_detective_sheet[raw_value as Card.Room]  = State.UNKNOWN
+					var suspect_states: Array
+					for i in range(len(npc_suspect_detective_sheet[raw_value as Card.Suspect])):
+						suspect_states.append(clue_status.UNKNOWN)
+					npc_suspect_detective_sheet[raw_value as Card.Suspect]  = suspect_states
 				npc_detective_sheet[type] = npc_room_detective_sheet
+
 
 
 
@@ -53,6 +65,21 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
+
+@abstract func suggest(locked_options: Array[Card] = []) -> void
+@abstract func accuse()
+	
+
+func verify_accusation(_accusation: Set):
+	# TODO: check with the deck if an accusation is correct.
+	# If it is: current_player is the winner
+	# If it isn't: current_player is "kicked out"
+	pass
+
+
+
+
+
 
 func show_card(suggestion: Set) -> Card:
 	var matching = get_matching_cards(suggestion)

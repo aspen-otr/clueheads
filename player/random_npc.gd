@@ -16,6 +16,12 @@ func pick_card_to_show(suggestion: Set) -> Card:
 		return null
 	return matching.pick_random()
 
+func suggest(locked_options: Array[Card] = []) -> void:
+	pass
+	
+func accuse():
+	var guess
+	verify_accusation(guess)
 
 func pick_square_to_move_to(possible_squares):
 	if possible_squares.is_empty():

@@ -20,7 +20,7 @@ var last_dice_roll: Array[int] = []
 var last_roll_total: int = 0
 
 var deck: Deck
-var accusation_answer: Dictionary[Card.Type, int]
+
 
 @onready var game_board: Node2D = $GameBoard 
 @export var player_hand: PlayerHand
@@ -121,10 +121,6 @@ func suggest(locked_options: Array[Card] = []) -> void:
 	disprove.rpc_id(1, guess)
 
 	disprove(guess)
-
-
-
-
 func accuse():
 	var guess = await Popups.popup_suggest_accuse(Popups.PopupSuggestAccuse.ACCUSATION)
 	if guess == null:

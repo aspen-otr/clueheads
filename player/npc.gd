@@ -36,6 +36,7 @@ func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
 	
 	character_name = Card.Suspect.keys()[ident_]
 
+
 func set_cards(new_cards: Array[Card]) -> void:
 	cards = new_cards.duplicate()
 
@@ -50,9 +51,8 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 	return matching_indices
 
 
-
-
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
+
 
 func show_card(suggestion: Set) -> Card:
 	var matching = get_matching_cards(suggestion)
@@ -97,3 +97,8 @@ func get_npc_info() -> Dictionary:
 		"room": current_room,
 		"card_count": cards.size()
 	}
+
+
+
+func choose_accusation() -> Set:
+	return null

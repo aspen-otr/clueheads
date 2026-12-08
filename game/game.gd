@@ -12,6 +12,8 @@ var awaiting_player_move: bool = false
 var players: Array[Player]
 
 var current_player: int = 0
+var game_finished: bool = false
+var eliminated_players: Array[int] = []
 
 var dice: Dice = Dice.new()
 var last_dice_roll: Array[int] = []
@@ -53,7 +55,10 @@ func advance_player() -> int:
 
 
 func game_loop():
-	while true:
+	while not game_finished:
+		if current_player in eliminated_players:
+			advance_player()
+			continue
 		
 		turn_started.emit(current_player)
 		roll_dice()
@@ -71,7 +76,8 @@ func game_loop():
 			if await Popups.popup_yn("Would you like to make a FINAL accusation?") == Popups.PopupYN.YES:
 				await accuse()
 
-		advance_player()
+		if not game_finished:
+			advance_player()
 
 
 func roll_dice() -> int:
@@ -92,6 +98,14 @@ func npc_turn(npc: int):
 	var selected_target = players[npc].pick_square_to_move_to(targets)
 	game_board.move_player(npc, selected_target)
 	await get_tree().create_timer(1.0).timeout
+	
+	var opponent: NPC = players[npc] as NPC
+	var accusation: Set = opponent.choose_accusation()
+	if accusation != null:
+		verify_accusation(accusation)
+		for card in accusation.cards:
+			card.free()
+		accusation.free()
 
 
 

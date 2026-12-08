@@ -37,6 +37,7 @@ func _ready() -> void:
 	options.back_button.pressed.connect(close_options)
 	
 	lobby_ui.close_lobby.connect(leave_lobby)
+	lobby_ui.start_game.connect(launch_multiplayer)
 	
 	multiplayer_info.name_input.text_changed.connect(update_client_name)
 	
@@ -129,6 +130,17 @@ func launch_singleplayer() -> void:
 	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
 	start_game(selected_character, [0], npc_behaviors)
 
+func launch_multiplayer() -> void:
+	var npc_behaviors: Array[int] = await npc_setup_popup.choose_npcs(lobby_ui.player_count)
+	if npc_behaviors.is_empty():
+		return 
+	selected_npc_behaviors = npc_behaviors.duplicate()
+	game_setup_selected.emit(1, selected_npc_behaviors)
+	# Game scene creation / NPC decision-making is outside the supplied UI ZIP.
+	# Have your game controller connect to game_setup_selected to start the game.
+	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
+	start_game(selected_character, Lobby.local_states.keys(), npc_behaviors)
+	
 func host_lobby() -> void:
 	var port = lobby_buttons.host_port_input.text
 	if port:

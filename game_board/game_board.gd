@@ -393,8 +393,11 @@ func _input(event: InputEvent) -> void:
 				if (clicked_tile.room_type != Board_tile.ROOM_TYPE.STAIRCASE):
 					if (clicked_tile.occupied_by == -1):
 						var clicked_tile_room: Room = get_room_by_type(clicked_tile.room_type)
-						var valid_secret_passage: int = active_rooms.find(clicked_tile_room) == check_valid_secret_passage(active_players[current_player].player_coords)
-						if (game.last_roll_total+1 >= current_player_path_length or valid_secret_passage == 1):
+						var valid_secret_passage: bool = false
+						if (active_rooms.find(clicked_tile_room) == check_valid_secret_passage(active_players[current_player].player_coords)):
+							if (active_rooms.find(clicked_tile_room) != -1 and check_valid_secret_passage(active_players[current_player].player_coords) != -1):
+								valid_secret_passage = true
+						if (game.last_roll_total+1 >= current_player_path_length or valid_secret_passage == true):
 							move_player(current_player, hovered_tile_coords)
 							queue_redraw()
 							game.complete_current_move()

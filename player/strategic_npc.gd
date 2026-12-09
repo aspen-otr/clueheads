@@ -5,8 +5,8 @@ var previously_shown_cards: Array[Card] = []
 enum Behavior { CAUTIOUS, BALANCED, CALCULATING }
 var behavior: Behavior = Behavior.BALANCED
 
-func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
-	super(p_player_color, ident_)
+func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
+	super(p_player_color, ident_, p_player_index)
 	init_detective_sheet()
 
 
@@ -38,29 +38,23 @@ func show_card(suggestion: Set) -> Card:
 
 
 
-func suggest(current_room: Card.Room) -> Set:
-	var guess: Array[Card] = []
-	guess = build_suggestion(current_room)
-	return Set.new(guess)
+func choose_suggestion(current_room: Card.Room) -> Set:
+	var suggestion: Array[Card] = []
+	suggestion = build_suggestion(current_room)
+	return Set.new(suggestion)
 	
-func accuse() -> Set:
-	var guess: Array[Card] = []
+func choose_accusation() -> Set:
+	var accusation: Array[Card] = []
 	
-	return Set.new(guess)
+	return Set.new(accusation)
 
 func build_suggestion(current_room: Card.Room) -> Array[Card]:
 	var suggestion
+	
 	return suggestion
 
 
-func mark_clue(type: Card.Type, clue_card: Variant, status: clue_status, holder_index: int) -> void:
-	match type:
-		Card.Type.SUSPECT:
-			npc_suspect_detective_sheet[clue_card] = [status, holder_index]
-		Card.Type.WEAPON:
-			npc_weapon_detective_sheet[clue_card] = [status, holder_index]
-		Card.Type.ROOM:
-			npc_room_detective_sheet[clue_card] = [status, holder_index]
+
 
 #gets clues of type (weapon, suspect or room), that 
 #are (unknown, not guilty, or confirmed guilty), and 

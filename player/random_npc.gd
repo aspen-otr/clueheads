@@ -6,8 +6,8 @@ const ACCUSATION_MIN_TURNS: int = 5
 const ACCUSATION_CHANCE: float = 0.15
 
 
-func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
-	super(p_player_color, ident_)
+func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
+	super(p_player_color, ident_, p_player_index)
 
 
 func pick_card_to_show(suggestion: Set) -> Card:
@@ -25,10 +25,19 @@ func pick_square_to_move_to(possible_squares):
 
 	return possible_squares.pick_random()
 
-func suggest(locked_options: Array[Card] = []) -> Set:
-	pass
+func build_suggestion(current_room: Card.Room) -> Array[Card]:
+	var suggestion
+	return suggestion
+
+
+func choose_suggestion(current_room: Card.Room) -> Set:
+	var guess: Array[Card] = []
+	guess = build_suggestion(current_room)
+	return Set.new(guess)
+
 	
-func accuse() -> Set:
+
+func choose_accusation() -> Set:
 	accusation_turns += 1
 
 	if accusation_turns < ACCUSATION_MIN_TURNS or randf() >= ACCUSATION_CHANCE:

@@ -40,18 +40,28 @@ func init_detective_sheet() -> void:
 					npc_suspect_detective_sheet[raw_value as Card.Room]  = suspect_states
 				npc_detective_sheet[type] = npc_room_detective_sheet
 
+func mark_clue(type: Card.Type, clue_card: Variant, status: clue_status, holder_index: int) -> void:
+	match type:
+		Card.Type.SUSPECT:
+			npc_suspect_detective_sheet[clue_card] = [status, holder_index]
+		Card.Type.WEAPON:
+			npc_weapon_detective_sheet[clue_card] = [status, holder_index]
+		Card.Type.ROOM:
+			npc_room_detective_sheet[clue_card] = [status, holder_index]
 
 
 
 
-
-func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
-	super(p_player_color, ident_) 
+func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
+	super(p_player_color, ident_, p_player_index) 
 	
 	character_name = Card.Suspect.keys()[ident_]
 
 func set_cards(new_cards: Array[Card]) -> void:
 	cards = new_cards.duplicate()
+	for card in cards:
+		mark_clue(card.Type, card.value, clue_status.NOT_GUILTY, player_index)
+		
 
 
 func get_matching_card_indices(suggestion: Set) -> Array[int]:
@@ -68,8 +78,8 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
 
-@abstract func suggest(current_room: Card.Room) -> Set
-@abstract func accuse() -> Set
+@abstract func choose_suggestion(current_room: Card.Room) -> Set
+@abstract func choose_accusation() -> Set
 	
 
 func verify_accusation(_accusation: Set):

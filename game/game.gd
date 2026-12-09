@@ -101,7 +101,7 @@ func npc_turn(npc: int):
 
 
 	var opponent: NPC = players[npc] as NPC
-	var accusation: Set = opponent.accuse()
+	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
 		verify_accusation(accusation)
 		for card in accusation.cards:
@@ -257,24 +257,28 @@ func setup_real_players(
 	for sus in Card.Suspect.values():
 		unused.append(sus)
 	for i in range(len(real_players)):
+
 		players.append(
 			Player.HumanPlayer.new(
-				game_board.PLAYER_COLORS[real_players[i]], real_players[i], peer_ids[i]
+				game_board.PLAYER_COLORS[real_players[i]], real_players[i], i, peer_ids[i]
 			)
 		)
+		
 		unused.remove_at(unused.find(real_players[i]))
 	return unused
 
 
 func setup_npcs(npc_behaviors: Array[int], available_sus: Array[Card.Suspect]) -> void:
+	var player_index = len(players)
 	for behavior in npc_behaviors:
 		if available_sus.is_empty():
 			return
 		var sus = available_sus.pop_back()
 		if behavior == PopupNPCSetup.NPCBehavior.RANDOM:
-			players.append(RandomNPC.new(game_board.PLAYER_COLORS[sus], sus))
+			players.append(RandomNPC.new(game_board.PLAYER_COLORS[sus], sus, player_index))
 		elif behavior == PopupNPCSetup.NPCBehavior.STRATEGIC:
-			players.append(StrategicNPC.new(game_board.PLAYER_COLORS[sus], sus))
+			players.append(StrategicNPC.new(game_board.PLAYER_COLORS[sus], sus, player_index))
+		player_index +=1
 
 
 func deal_cards() -> void:

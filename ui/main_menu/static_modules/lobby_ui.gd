@@ -2,6 +2,7 @@ class_name LobbyUI
 extends Control
 
 signal close_lobby
+signal start_game(p_count)
 
 const DISPLAY_MODULE = preload("uid://2mrtcpc6dmkr")
 
@@ -15,6 +16,9 @@ const DISPLAY_MODULE = preload("uid://2mrtcpc6dmkr")
 
 var player_ready: Dictionary[int, bool]
 var chat_display_index: int = 0
+var player_count: int:
+	get:
+		return player_ready.size()
 
 func _ready() -> void:
 	# misc signal functions
@@ -32,9 +36,9 @@ func _ready() -> void:
 	back_button.pressed.connect(close_lobby_ui)
 	chat_input.text_submitted.connect(send_msg)
 	ready_button.toggled.connect(set_ready)
+	start_button.pressed.connect(launch_game)
 
 #region : general functions
-
 func lobby_open() -> void:
 	if multiplayer.is_server():
 		ready_button.visible = false
@@ -43,6 +47,7 @@ func lobby_open() -> void:
 		display_ready(player_ready)
 	else:
 		ready_button.visible = true
+		start_button.visible = false
 	update_chat_log()
 	if SavedData.can_chat == false:
 		chat_input.visible = false
@@ -150,6 +155,9 @@ func check_ready() -> void:
 			start_button.disabled = false
 			return
 	start_button.disabled = true
+
+func launch_game() -> void:
+	start_game.emit()
 
 #endregion
 

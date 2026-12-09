@@ -2,7 +2,30 @@
 class_name NPC
 extends Player
 
+enum State {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
 
+#npc detective sheet and decision making variables
+var npc_room_detective_sheet: Dictionary[Card.Room, State]
+var npc_suspect_detective_sheet: Dictionary[Card.Suspect, State]
+var npc_weapon_detective_sheet: Dictionary[Card.Weapon, State]
+var npc_detective_sheet: Dictionary[Card.Type, Dictionary] 
+
+func init_detective_sheet() -> void:
+	for raw_type in Card.TYPE_VALS:
+		var type: Card.Type = raw_type as Card.Type
+		match type:
+			Card.Type.SUSPECT:
+				for raw_value in Card.Suspect.values():
+					npc_suspect_detective_sheet[raw_value as Card.Suspect]  = State.UNKNOWN
+				npc_detective_sheet[type] = npc_suspect_detective_sheet
+			Card.Type.WEAPON:
+				for raw_value in Card.Weapon.values():
+					npc_weapon_detective_sheet[raw_value as Card.Weapon] = State.UNKNOWN
+				npc_detective_sheet[type] = npc_weapon_detective_sheet
+			Card.Type.ROOM:
+				for raw_value in Card.Room.values():
+					npc_room_detective_sheet[raw_value as Card.Room]  = State.UNKNOWN
+				npc_detective_sheet[type] = npc_room_detective_sheet
 
 
 
@@ -10,7 +33,9 @@ extends Player
 
 func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
 	super(p_player_color, ident_) 
+	
 	character_name = Card.Suspect.keys()[ident_]
+
 
 func set_cards(new_cards: Array[Card]) -> void:
 	cards = new_cards.duplicate()
@@ -26,9 +51,8 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 	return matching_indices
 
 
-
-
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
+
 
 func show_card(suggestion: Set) -> Card:
 	var matching = get_matching_cards(suggestion)
@@ -73,3 +97,8 @@ func get_npc_info() -> Dictionary:
 		"room": current_room,
 		"card_count": cards.size()
 	}
+
+
+
+func choose_accusation() -> Set:
+	return null

@@ -22,8 +22,8 @@ var last_roll_total: int = 0
 var deck: Deck
 var accusation_answer: Dictionary[Card.Type, int]
 
-@onready var game_board: Node2D = $GameBoard
-
+@onready var game_board: Node2D = $GameBoard 
+@export var player_hand: PlayerHand
 
 func place_players():
 	for p in players:
@@ -227,7 +227,9 @@ func setup(
 
 	# other setup
 	deal_cards()
-	players[0].show_cards()
+	#players[0].show_cards()
+	player_hand.player = players[0]
+	player_hand.display_cards()
 	Popups.enable_detective_sheet()
 
 	game_loop()

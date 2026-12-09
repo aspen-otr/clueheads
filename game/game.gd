@@ -46,13 +46,11 @@ func advance_player() -> int:
 
 func game_loop():
 	while not game_finished:
-		if current_player in eliminated_players:
-			advance_player()
-			continue
-
 		if eliminated_players.size() == players.size() - 1:
 			game_finished = true
 			break
+		while current_player in eliminated_players:
+			advance_player()
 		Lobby.con.start_turn(players[current_player].ident)
 		turn_started.emit(current_player)
 		roll_dice()
@@ -73,12 +71,17 @@ func game_loop():
 				== Popups.PopupYN.YES
 			):
 				await accuse()
-
 		if game_finished:
-			break
+			break # We need to preserve the current player.
 		advance_player()
-	# The current player has won here.
-
+	print("hey")
+	await Popups.popup_info(
+		"{0} won the game!".format(
+			[Card.new(Card.Type.SUSPECT, players[current_player].ident).pretty()]
+		),
+		"Return to Main Menu"
+	)
+	$/root/MainMenu.restart_postgame()
 
 func roll_dice() -> int:
 	last_dice_roll = dice.roll()
@@ -100,7 +103,6 @@ func npc_turn(npc: int):
 	var accusation: Set = opponent.choose_accusation()
 	if accusation != null:
 		verify_accusation(accusation)
-		await Lobby.con.accusation_checked
 		for card in accusation.cards:
 			card.free()
 		accusation.free()
@@ -122,7 +124,6 @@ func accuse():
 		return
 	Lobby.con.start_accusation(guess)
 	verify_accusation.rpc_id(1, guess)
-	await Lobby.con.accusation_checked
 
 
 func kick_current_player():

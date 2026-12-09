@@ -492,11 +492,5 @@ func _draw() -> void:
 
 		draw_string(default_font, label_position, room_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
-func _got_card(from: Card.Suspect, card: Card):
-	print(card)
-	if card != null:
-		await Popups.popup_info("You Got A Card!", "Got {0} from {1}".format([card.pretty(), Card.new(Card.Type.SUSPECT, from).pretty()]))
-
 func _ready():
 	initialize_board1()
-	Lobby.con.player_shown_card.connect(_got_card)

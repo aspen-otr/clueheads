@@ -216,6 +216,7 @@ func restart_postgame() -> void:
 	Lobby.game.visible = false
 	Popups.disable_card_display()
 	Popups.disable_detective_sheet()
+	Popups.text_log_clear()
 	leave_lobby()
 	Lobby.game.queue_free()
 	visible = true

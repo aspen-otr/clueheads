@@ -23,7 +23,7 @@ func init_detective_sheet() -> void:
 					var suspect_states: Array
 					for i in range(6):
 						suspect_states.append(clue_status.UNKNOWN)
-					npc_suspect_detective_sheet[raw_value as Card.Room] = suspect_states
+					npc_suspect_detective_sheet[raw_value as Card.Suspect] = suspect_states
 				npc_detective_sheet[type] = npc_suspect_detective_sheet
 			Card.Type.WEAPON:
 				for raw_value in Card.Weapon.values():
@@ -37,31 +37,35 @@ func init_detective_sheet() -> void:
 					var suspect_states: Array
 					for i in range(6):
 						suspect_states.append(clue_status.UNKNOWN)
-					npc_suspect_detective_sheet[raw_value as Card.Room]  = suspect_states
+					npc_room_detective_sheet[raw_value as Card.Room]  = suspect_states
 				npc_detective_sheet[type] = npc_room_detective_sheet
 
 func mark_clue(type: Card.Type, clue_card: Variant, status: clue_status, holder_index: int) -> void:
+	if holder_index < 0 or holder_index >= 6:
+		return
+
 	match type:
 		Card.Type.SUSPECT:
-			npc_suspect_detective_sheet[clue_card] = [status, holder_index]
+			npc_suspect_detective_sheet[Card.Suspect.get(clue_card)][holder_index] = status
 		Card.Type.WEAPON:
-			npc_weapon_detective_sheet[clue_card] = [status, holder_index]
+			npc_weapon_detective_sheet[Card.Weapon.get(clue_card)][holder_index] = status
 		Card.Type.ROOM:
-			npc_room_detective_sheet[clue_card] = [status, holder_index]
+			npc_room_detective_sheet[Card.Room.get(clue_card)][holder_index] = status
 
 
 
 
 func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
 	super(p_player_color, ident_, p_player_index) 
-	
+	init_detective_sheet()
 	character_name = Card.Suspect.keys()[ident_]
 
 func set_cards(new_cards: Array[Card]) -> void:
 	cards = new_cards.duplicate()
+	
+func set_known_cards():
 	for card in cards:
-		mark_clue(card.Type, card.value, clue_status.NOT_GUILTY, player_index)
-		
+		mark_clue(card.type, card.value, clue_status.NOT_GUILTY, player_index)
 
 
 func get_matching_card_indices(suggestion: Set) -> Array[int]:
@@ -76,7 +80,7 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 
 
-@abstract func pick_square_to_move_to(possible_squares: Array) -> Array
+@abstract func pick_square_to_move_to(possible_squares: Array, dieroll: int) -> Array
 
 @abstract func choose_suggestion(current_room: Card.Room) -> Set
 @abstract func choose_accusation() -> Set
@@ -111,11 +115,11 @@ func show_card(suggestion: Set) -> Card:
 	return selected
 
 
-func choose_destination(possible_squares):
+func choose_destination(possible_squares, dieroll: int):
 	if possible_squares.is_empty():
 		return null
 
-	var selected_square = pick_square_to_move_to(possible_squares)
+	var selected_square = pick_square_to_move_to(possible_squares, dieroll)
 
 	if not selected_square in possible_squares:
 		push_error("NPC selected an invalid square")

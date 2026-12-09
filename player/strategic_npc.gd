@@ -4,6 +4,14 @@ class_name StrategicNPC
 var previously_shown_cards: Array[Card] = []
 enum Behavior { CAUTIOUS, BALANCED, CALCULATING }
 var behavior: Behavior = Behavior.BALANCED
+var path_to_next_room: Array
+var path_index: int 
+var needs_new_path: bool = true
+var next_room: Room
+var visited_rooms: Array = []
+
+
+@onready var game_board: Node2D = $GameBoard 
 
 func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
 	super(p_player_color, ident_, p_player_index)
@@ -22,8 +30,8 @@ func pick_card_to_show(suggestion: Set) -> Card:
 
 func get_clues_in_hand(type: Card.Type) -> Array:
 	var in_hand: Array = []
-	for card: Card in player_hand:
-		if (card.type == type):
+	for card: Card in cards:
+		if card.type == type:
 			in_hand.append(card.value)
 	return in_hand
 
@@ -39,19 +47,28 @@ func show_card(suggestion: Set) -> Card:
 
 
 func choose_suggestion(current_room: Card.Room) -> Set:
-	var suggestion: Array[Card] = []
+	var suggestion: Set
 	suggestion = build_suggestion(current_room)
-	return Set.new(suggestion)
+	return suggestion
 	
 func choose_accusation() -> Set:
 	var accusation: Array[Card] = []
 	
 	return Set.new(accusation)
 
-func build_suggestion(current_room: Card.Room) -> Array[Card]:
-	var suggestion
+func build_suggestion(current_room: Card.Room) -> Set:
+	var suggestion: Array[Card] = []
 	
-	return suggestion
+	for type in Set.types:
+		var candidates: Array = Card.TYPE_VALS[type].keys()
+		if (type == Card.Type.ROOM):
+			suggestion.append(Card.new(type, current_room))
+		else: 
+			var unknown = get_unknown_clues(type)
+			suggestion.append(Card.new(type, unknown.pick_random()))
+	
+	
+	return Set.new(suggestion)
 
 
 
@@ -59,20 +76,26 @@ func build_suggestion(current_room: Card.Room) -> Array[Card]:
 #gets clues of type (weapon, suspect or room), that 
 #are (unknown, not guilty, or confirmed guilty), and 
 #returns them in an array
-func get_clues(type: Card.Type, p_clue_status: clue_status) -> Array:
-	var clues: Array = []
+func get_unknown_clues(type: Card.Type) -> Array:
+	var clues: Array
 	var sheet: Dictionary = npc_detective_sheet[type]
 	for clue in sheet:
-		for i in range(len(sheet[clue])):
-			if (sheet[clue][i] == p_clue_status):
-				clues.append(clue)
+		if (not clue_status.NOT_GUILTY in sheet[clue] and not clue_status.CONFIRMED_GUILTY in sheet[clue] ):
+			if (not clue in clues ):
+					clues.append(clue)
 	return clues
 
 
 
 
-func pick_square_to_move_to(possible_squares):
+func pick_square_to_move_to(possible_squares, dieroll: int) -> Array:
 	if possible_squares.is_empty():
 		return []
-
-	return possible_squares[0]
+	var path: Array = path_to_next_room.slice(path_index, path_index+dieroll+1)
+	for i in range(len(path)-1, 0, -1):
+		var step_coords: Array = path[i]
+		if (step_coords in possible_squares):
+			path_index += i
+			return step_coords
+	
+	return possible_squares.pick_random()

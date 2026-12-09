@@ -3,9 +3,7 @@ extends RefCounted  # Inheriting RefCounted ensures automatic memory cleanup
 class_name Board_tile # This registers the class globally in Godot
 
 enum ROOM_TYPE {
-	NONE,
-	DOOR,
-	HALLWAY,
+	
 	LIBRARY,
 	KITCHEN,
 	BILLIARD,
@@ -15,8 +13,13 @@ enum ROOM_TYPE {
 	DINING,
 	LOUNGE,
 	BALLROOM,
-	STAIRCASE
+	STAIRCASE,
+	NONE,
+	DOOR,
+	HALLWAY,
 }
+
+
 
 var tile_x: int
 var tile_y: int

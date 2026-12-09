@@ -13,6 +13,7 @@ var ident: Card.Suspect
 
 var character_name: String = "Unknown"
 var current_room: Card = null
+var current_room_object: Room
 
 func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int):
 	self.ident = ident_
@@ -33,7 +34,7 @@ func show_cards() -> void:
 	Popups.enable_card_display(cards)
 
 @abstract func pick_card_to_show(suggestion: Set) -> Card # Index of card returned.
-@abstract func pick_square_to_move_to(possible_squares: Array) -> Array
+@abstract func pick_square_to_move_to(possible_squares: Array, dieroll: int) -> Array
 
 
 class HumanPlayer extends Player:
@@ -54,6 +55,6 @@ class HumanPlayer extends Player:
 			return pick
 		return null
 
-	func pick_square_to_move_to(possible_squares):
+	func pick_square_to_move_to(possible_squares, dieroll:int):
 		# Allow clicking on board.
 		return []

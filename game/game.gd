@@ -51,12 +51,17 @@ func game_loop():
 			break
 		while current_player in eliminated_players:
 			advance_player()
+
 		Lobby.con.start_turn(players[current_player].ident)
+
+		
+
 		turn_started.emit(current_player)
 		roll_dice()
 		Lobby.con.send_dice_roll(last_dice_roll)
 		game_board.queue_redraw()
 		if self.is_npc(current_player):
+			
 			await npc_turn(current_player)
 		elif self.is_client(current_player):
 			pass
@@ -92,25 +97,78 @@ func roll_dice() -> int:
 	return last_roll_total
 
 
+#
+func set_next_room_path(strategic_npc: StrategicNPC):
+	if strategic_npc.next_room == null:
+		choose_next_room(strategic_npc)
+	if strategic_npc.next_room != null:
+		strategic_npc.path_to_next_room = game_board.find_path(strategic_npc.player_coords, get_interior_room_tile(strategic_npc.next_room))
+	else:
+		strategic_npc.path_to_next_room = []
+	strategic_npc.path_index = 0
+	strategic_npc.needs_new_path = false
+func choose_next_room(strategic_npc: StrategicNPC) -> void:
+	var best_length := INF
+	var unknown_rooms = strategic_npc.get_unknown_clues(Card.Type.ROOM)
+	if (not strategic_npc.current_room in unknown_rooms):
+		for room in unknown_rooms:
+			var room_object: Room = game_board.get_room_by_type((room as int) as Board_tile.ROOM_TYPE)
+			if (room_object == null or room_object.room_type == Board_tile.ROOM_TYPE.STAIRCASE):
+				continue
+			if (room_object.room_type in strategic_npc.visited_rooms or room_object == strategic_npc.current_room_object):
+				continue
+			var path: Array = game_board.find_path(strategic_npc.player_coords, get_interior_room_tile(room_object))
+			if (not path.is_empty() and path.size() < best_length):
+				best_length = path.size()
+				strategic_npc.next_room = room_object
 
-func npc_turn(npc: int):
+func try_enter_room(strategic_npc: StrategicNPC, npc: int) -> bool:
+	if (strategic_npc.next_room == null or not (strategic_npc.player_coords in strategic_npc.next_room.doors)):
+		return false
+	game_board.move_player(npc, get_interior_room_tile(strategic_npc.next_room))
+	strategic_npc.visited_rooms.append(strategic_npc.next_room.room_type)
+	strategic_npc.next_room = null
+	return true
+func get_interior_room_tile(room_object: Room) -> Array:
+	var top_left: Board_tile = game_board.get_tile(room_object.room_coords)
+	if top_left != null and top_left.room_type == room_object.room_type:
+		return room_object.room_coords
+
+	for x in range(room_object.room_width):
+		for y in range(room_object.room_height):
+			var coords: Array = [room_object.room_coords[0] + x, room_object.room_coords[1] + y]
+			var tile: Board_tile = game_board.get_tile(coords)
+			if tile != null and tile.room_type == room_object.room_type:
+				return coords
+
+	return room_object.room_coords
+
+func npc_turn(npc: int) -> void:
 	await get_tree().create_timer(1.0).timeout
-	var targets = game_board.valid_targets(npc, last_roll_total)
-	var selected_target = players[npc].pick_square_to_move_to(targets)
-	game_board.show_npc_path(selected_target)
-	await get_tree().create_timer(1.0).timeout
-	game_board.move_player(npc, selected_target)
-	game_board.clear_npc_path()
-	await get_tree().create_timer(1.0).timeout
+	var targets: Array = game_board.valid_targets(npc, last_roll_total)
+	
+	
+	var entered := false
+	if (players[npc] is StrategicNPC):
+		var strategic_npc := players[npc] as StrategicNPC
+		set_next_room_path(strategic_npc)
+		entered = try_enter_room(strategic_npc, npc)   
+
+	if (not entered):
+		var selected_target: Array = players[npc].pick_square_to_move_to(targets, last_roll_total)
+		if (not selected_target.is_empty()):
+			game_board.show_npc_path(selected_target)
+			await get_tree().create_timer(1.0).timeout
+			game_board.move_player(npc, selected_target)
+			game_board.clear_npc_path()
+			if (players[npc] is StrategicNPC):
+				try_enter_room(players[npc] as StrategicNPC, npc)  # reached the door this turn
+			await get_tree().create_timer(1.0).timeout
+
+	
 
 
-	var opponent: NPC = players[npc] as NPC
-	var accusation: Set = opponent.choose_accusation()
-	if accusation != null:
-		verify_accusation(accusation)
-		for card in accusation.cards:
-			card.free()
-		accusation.free()
+	
 
 
 
@@ -131,6 +189,7 @@ func accuse():
 		return
 	Lobby.con.start_accusation(guess)
 	verify_accusation.rpc_id(1, guess)
+
 
 
 
@@ -188,8 +247,6 @@ func verify_accusation(guess: Set):
 			return
 	game_finished = true
 	Lobby.con.end_accusation(true)
-
-		
 	return []
 	
 
@@ -245,9 +302,17 @@ func setup(
 
 	# other setup
 	deal_cards()
+
 	#players[0].show_cards()
+	
+
+	if (not npc_behaviors.is_empty()):
+		for player in players:
+			if (is_npc(player.player_index)):
+				player.set_known_cards()
 	player_hand.player = players[0]
 	player_hand.display_cards()
+
 	Popups.enable_detective_sheet()
 
 	game_loop()

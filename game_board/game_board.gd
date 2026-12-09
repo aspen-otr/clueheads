@@ -82,6 +82,7 @@ func move_player(p_player: int, destination: Array):
 	board_grid[destination[0]][destination[1]].occupied_by = p_player
 	active_players[p_player].player_coords = destination
 	active_players[p_player].current_room = Card.generate_room_card(get_tile(destination).room_type)
+	active_players[p_player].current_room_object = get_room_by_type(get_tile(destination).room_type)
 
 func change_Board_tile(coords: Array, p_Board_tile: Board_tile ) -> void:
 	var x = coords[0] + p_Board_tile.tile_x
@@ -260,7 +261,7 @@ func find_path(start_coords: Array, target_coords: Array) -> Array:
 			if (closest_door.is_empty()):
 				return []
 			start_coords = closest_door
-			start_tile = get_tile(target_coords)
+			start_tile = get_tile(start_coords)
 	if (target_tile.room_type != Board_tile.ROOM_TYPE.HALLWAY ):
 		var target_room: Room = null
 		for room in active_rooms:
@@ -300,11 +301,9 @@ func find_path(start_coords: Array, target_coords: Array) -> Array:
 		var current_coords = current["coords"]
 		var current_path = current["path"]
 		if (current_coords[0] == target_coords[0] and current_coords[1] == target_coords[1]):
-			current_path.append(start_coords)
+			
 			return current_path
 			
-		if (current_path.size() > 24): 
-			continue
 			
 		for direction in directions:
 			var next_coords = [current_coords[0] + direction[0], current_coords[1] + direction[1]]

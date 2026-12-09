@@ -19,7 +19,7 @@ func pick_card_to_show(suggestion: Set) -> Card:
 
 
 
-func pick_square_to_move_to(possible_squares):
+func pick_square_to_move_to(possible_squares, dieroll: int):
 	if possible_squares.is_empty():
 		return []
 

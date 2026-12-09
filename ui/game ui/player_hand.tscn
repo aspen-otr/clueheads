@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dgvmhbfs6cdlo"]
+
+[ext_resource type="Theme" uid="uid://uxigjv1wefbv" path="res://ui/game ui/themes/card_theme.tres" id="1_4ijlh"]
+[ext_resource type="Script" uid="uid://bni57giaddmw8" path="res://ui/game ui/player_hand.gd" id="1_30urt"]
+
+[node name="PlayerHand" type="Control" unique_id=1488326801 node_paths=PackedStringArray("holder")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+mouse_behavior_recursive = 1
+theme = ExtResource("1_4ijlh")
+script = ExtResource("1_30urt")
+holder = NodePath("GridContainer/HBoxContainer/Holder")
+
+[node name="GridContainer" type="HBoxContainer" parent="." unique_id=184431809]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="GridContainer" unique_id=644205913]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 9.16
+theme_type_variation = &"EmptyPanel"
+
+[node name="HBoxContainer" type="VBoxContainer" parent="GridContainer" unique_id=1115632820]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.69
+
+[node name="PanelContainer" type="PanelContainer" parent="GridContainer/HBoxContainer" unique_id=1202578789]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"EmptyPanel"
+
+[node name="Holder" type="VBoxContainer" parent="GridContainer/HBoxContainer" unique_id=1688591625]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 6.88
+
+[node name="Label" type="Label" parent="GridContainer/HBoxContainer/Holder" unique_id=336117384]
+layout_mode = 2
+text = "YOUR CARDS"
+horizontal_alignment = 1
+
+[node name="PanelContainer2" type="PanelContainer" parent="GridContainer/HBoxContainer" unique_id=16550999]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"EmptyPanel"
+
+[node name="PanelContainer2" type="PanelContainer" parent="GridContainer" unique_id=769108100]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.2
+theme_type_variation = &"EmptyPanel"

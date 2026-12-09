@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://uxigjv1wefbv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tjg71"]
+
+[resource]
+EmptyPanel/base_type = &"PanelContainer"
+EmptyPanel/styles/panel = SubResource("StyleBoxEmpty_tjg71")

@@ -92,11 +92,15 @@ func roll_dice() -> int:
 	return last_roll_total
 
 
+
 func npc_turn(npc: int):
 	await get_tree().create_timer(1.0).timeout
 	var targets = game_board.valid_targets(npc, last_roll_total)
 	var selected_target = players[npc].pick_square_to_move_to(targets)
+	game_board.show_npc_path(selected_target)
+	await get_tree().create_timer(1.0).timeout
 	game_board.move_player(npc, selected_target)
+	game_board.clear_npc_path()
 	await get_tree().create_timer(1.0).timeout
 
 

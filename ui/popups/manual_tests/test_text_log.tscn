@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://4gw483u7dnng"]
+
+[ext_resource type="Script" uid="uid://cxsv23cl4gxlw" path="res://ui/popups/manual_tests/test_text_log.gd" id="1_rrfn6"]
+
+[node name="TestTextLog" type="Control" unique_id=1314196067]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rrfn6")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=107662770]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="AddLine" type="Button" parent="VBoxContainer" unique_id=1050232029]
+layout_mode = 2
+text = "Add Line"
+
+[node name="ClearHistory" type="Button" parent="VBoxContainer" unique_id=527059500]
+layout_mode = 2
+text = "Clear History"
+
+[node name="Clear" type="Button" parent="VBoxContainer" unique_id=1932342739]
+layout_mode = 2
+text = "Clear & Close"
+
+[connection signal="pressed" from="VBoxContainer/AddLine" to="." method="_on_add_line_pressed"]
+[connection signal="pressed" from="VBoxContainer/ClearHistory" to="." method="_on_clear_history_pressed"]
+[connection signal="pressed" from="VBoxContainer/Clear" to="." method="_on_clear_pressed"]

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/popups/popup_npc_setup.tscn" id="6_npc"]
 [ext_resource type="Script" uid="uid://0afdq2jut78k" path="res://ui/popups/detective_sheet.gd" id="8_wy68p"]
 [ext_resource type="StyleBox" uid="uid://taijbad26e0t" path="res://ui/popups/detective_sheet_stylebox.tres" id="9_x0yqu"]
+[ext_resource type="Script" uid="uid://dcl7stn83e5ck" path="res://ui/popups/text_log.gd" id="10_x0yqu"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_0r1bn"]
 font_size = 32
@@ -25,6 +26,12 @@ font_color = Color(0, 0, 0, 1)
 font_size = 32
 
 [sub_resource type="Theme" id="Theme_g21k3"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_mxlsw"]
+font_size = 18
+
+[sub_resource type="LabelSettings" id="LabelSettings_wy68p"]
+font_color = Color(0.7476796, 0.7476796, 0.7476796, 1)
 
 [node name="Popups" type="Control" unique_id=942190368]
 z_index = 1
@@ -388,6 +395,50 @@ layout_mode = 1
 offset_right = 129.0
 offset_bottom = 31.0
 text = "Detective Sheet"
+
+[node name="TextLog" type="Control" parent="CanvasLayer" unique_id=1340174728]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 40.0
+grow_horizontal = 0
+script = ExtResource("10_x0yqu")
+
+[node name="Panel" type="Panel" parent="CanvasLayer/TextLog" unique_id=184498494]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_bottom = 100.0
+grow_horizontal = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/TextLog/Panel" unique_id=638455458]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CurrentLabel" type="Label" parent="CanvasLayer/TextLog/Panel/VBoxContainer" unique_id=1548168610]
+custom_minimum_size = Vector2(1, 1)
+custom_maximum_size = Vector2(360, 75)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_mxlsw")
+autowrap_mode = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/TextLog/Panel/VBoxContainer" unique_id=27679785]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HistoryLabel" type="Label" parent="CanvasLayer/TextLog/Panel/VBoxContainer/ScrollContainer" unique_id=487783766]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_wy68p")
 
 [connection signal="pressed" from="CanvasLayer/PopupYN/Contents/Buttons/YesBtn" to="CanvasLayer/PopupYN" method="_yes_pressed"]
 [connection signal="pressed" from="CanvasLayer/PopupYN/Contents/Buttons/NoBtn" to="CanvasLayer/PopupYN" method="_no_pressed"]

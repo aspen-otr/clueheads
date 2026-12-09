@@ -26,6 +26,15 @@ func enable_detective_sheet() -> void:
 	
 func disable_detective_sheet() -> void:
 	%DetectiveSheet.visible = false
+	
+func text_log_new_line(txt: String) -> void:
+	%TextLog.new_line(txt)
+
+func text_log_clear_history() -> void:
+	%TextLog.clear_history()
+
+func text_log_clear() -> void:
+	%TextLog.clear()
 
 # Optional convenience accessor for any screen using the shared Popups scene.
 func popup_npc_setup(human_player_count: int = 1) -> Array[int]:

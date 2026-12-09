@@ -55,3 +55,16 @@ class HumanPlayer extends Player:
 	func pick_square_to_move_to(possible_squares):
 		# Allow clicking on board.
 		return []
+
+class ClientPlayer extends Player:
+	func _init(existing_player: Player):
+		player_coords = existing_player.player_coords
+		player_hand = []
+		
+		ident = existing_player.ident
+	
+	func pick_card_to_show(suggestion: Set) -> Card:
+		return null
+	
+	func pick_square_to_move_to(possible_squares: Array) -> Array:
+		return []

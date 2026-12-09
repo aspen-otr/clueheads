@@ -29,6 +29,10 @@ var data := {
 var save: FileAccess
 
 func _ready() -> void:
+	if !FileAccess.file_exists(FILEPATH):
+		save = FileAccess.open(FILEPATH, FileAccess.WRITE)
+		save.store_string("")
+		save.close()
 	save = FileAccess.open(FILEPATH, FileAccess.READ)
 	while save.get_position() < save.get_length():
 		var line = []

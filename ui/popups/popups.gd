@@ -25,7 +25,7 @@ func enable_detective_sheet() -> void:
 	%DetectiveSheet.enable_detective_sheet()
 	
 func disable_detective_sheet() -> void:
-	%DetectiveSheet.visible = false
+	%DetectiveSheet.disable_detective_sheet()
 	
 func text_log_new_line(txt: String) -> void:
 	%TextLog.new_line(txt)

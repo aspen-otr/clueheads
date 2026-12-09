@@ -345,7 +345,7 @@ offset_bottom = 40.0
 script = ExtResource("8_wy68p")
 
 [node name="Panel" type="PanelContainer" parent="CanvasLayer/DetectiveSheet" unique_id=1472838313]
-custom_minimum_size = Vector2(450, 600)
+custom_minimum_size = Vector2(250, 600)
 layout_mode = 0
 offset_left = -1.0
 offset_top = -1.0

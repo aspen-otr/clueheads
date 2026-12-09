@@ -212,6 +212,13 @@ func leave_lobby() -> void:
 	Lobby.remove_player()
 	close_lobby()
 
+func restart_postgame() -> void:
+	Lobby.game.visible = false
+	Popups.disable_card_display()
+	Popups.disable_detective_sheet()
+	leave_lobby()
+	Lobby.game.queue_free()
+	visible = true
 
 func quit_game() -> void:
 	get_tree().quit()

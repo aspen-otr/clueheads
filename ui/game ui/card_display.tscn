@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://qe0nvymivry7"]
+
+[node name="CardDisplay" type="PanelContainer" unique_id=1013274837]
+offset_right = 40.0
+offset_bottom = 40.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="." unique_id=1118869156]
+layout_mode = 2
+size_flags_vertical = 1
+text = "Test"
+horizontal_alignment = 1
+vertical_alignment = 1

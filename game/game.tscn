@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cu8romejcnu6j" path="res://game/game.gd" id="1_l1rk1"]
 [ext_resource type="Script" uid="uid://dg7lqm1wb3f8n" path="res://game_board/game_board.gd" id="2_vasa2"]
 [ext_resource type="Script" uid="uid://djd61ljpnwdd0" path="res://game/text_log_manager.gd" id="3_h7iqs"]
-[ext_resource type="PackedScene" uid="uid://dgvmhbfs6cdlo" path="res://ui/game ui/player_hand.tscn" id="3_h7iqs"]
+[ext_resource type="PackedScene" uid="uid://dgvmhbfs6cdlo" path="res://ui/game ui/player_hand.tscn" id="4_4fuuu"]
 
 [node name="Game" type="Node2D" unique_id=1911684219 node_paths=PackedStringArray("player_hand")]
 script = ExtResource("1_l1rk1")
@@ -16,6 +16,7 @@ script = ExtResource("2_vasa2")
 
 [node name="TextLogManager" type="Node2D" parent="." unique_id=947135991]
 script = ExtResource("3_h7iqs")
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=474478498]
 
-[node name="PlayerHand" parent="CanvasLayer" unique_id=1523024004 instance=ExtResource("3_h7iqs")]
+[node name="PlayerHand" parent="CanvasLayer" unique_id=1523024004 instance=ExtResource("4_4fuuu")]

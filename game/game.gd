@@ -31,10 +31,11 @@ func place_players():
 	for i in range(len(game_board.active_players)):
 		game_board.move_player(i, game_board.spawn_tile_coords[i])
 
-
 func complete_current_move() -> void:
 	if awaiting_player_move:
 		move_completed.emit()
+		if multiplayer.is_server():
+			Lobby.con.complete_turn()
 		awaiting_player_move = false
 
 
@@ -235,6 +236,8 @@ func setup(
 
 	game_loop()
 
+func client_setup():
+	pass
 
 # returns unused suspects
 func setup_real_players(

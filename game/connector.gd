@@ -12,6 +12,7 @@ signal player_shown_card(from: Card.Suspect, card: Card)
 signal player_location_updated(player: Card.Suspect, new_location: Array[int])
 signal player_positions_received(positions: Dictionary)
 signal player_kicked_out(player: Card.Suspect)
+signal move_completed()
 
 signal accusation_checked(correct: bool)
 
@@ -84,3 +85,6 @@ func give_disprove_card(card: Card):
 
 func announce_card_received(from_player: Card.Suspect, to_player: Card.Suspect):
 	_local_signal.rpc("player_received_card", [from_player, to_player])
+
+func complete_turn():
+	_local_signal.rpc("move_completed")

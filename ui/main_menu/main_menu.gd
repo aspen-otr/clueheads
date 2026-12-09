@@ -128,7 +128,14 @@ func start_game(
 	Lobby.game = game_scene.instantiate()
 	get_tree().root.add_child(Lobby.game)
 	Lobby.game.setup(real_players, peer_ids, npc_behaviors)
+	client_start_game.rpc()
 
+@rpc
+func client_start_game() -> void:
+	visible = false
+	Lobby.game = game_scene.instantiate()
+	get_tree().root.add_child(Lobby.game)
+	Lobby.game.client_setup()
 
 func launch_singleplayer() -> void:
 	# Singleplayer has one human; the popup permits 1-5 NPCs.

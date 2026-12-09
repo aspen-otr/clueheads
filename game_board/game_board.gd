@@ -20,7 +20,7 @@ var offset_x: float = 0.0
 var offset_y: float = 0.0
 var hovered_tile_coords: Array = [-1, -1]
 
-@onready var game: Node2D = get_parent()
+@onready var game: Game = get_parent()
 var default_font: Font = Control.new().get_theme_font("font")
 
 const ROOM_COLORS = {
@@ -489,5 +489,11 @@ func _draw() -> void:
 
 		draw_string(default_font, label_position, room_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
+func _got_card(from: Card.Suspect, card: Card):
+	print(card)
+	if card != null:
+		await Popups.popup_info("You Got A Card!", "Got {0} from {1}".format([card.pretty(), Card.new(Card.Type.SUSPECT, from).pretty()]))
+
 func _ready():
 	initialize_board1()
+	Lobby.con.player_shown_card.connect(_got_card)

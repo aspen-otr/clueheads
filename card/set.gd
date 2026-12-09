@@ -13,7 +13,10 @@ static func remove_type(type: Card.Type):
 		Set.types.remove_at(Set.types.find(type))
 
 func has(card: Card) -> bool:
-	return card in self.cards
+	for c in cards:
+		if c.value == card.value and c.type == card.type:
+			return true
+	return false
 
 func _init(cards_: Array[Card]):
 	self.cards = cards_

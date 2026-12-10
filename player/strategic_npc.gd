@@ -46,29 +46,35 @@ func show_card(suggestion: Set) -> Card:
 
 
 
-func choose_suggestion(current_room: Card.Room) -> Set:
+func choose_suggestion(current_room: Card) -> Set:
 	var suggestion: Set
-	suggestion = build_suggestion(current_room)
-	return suggestion
+	if (current_room == null or current_room.type != Card.Type.ROOM):
+		return null
+	return build_suggestion(current_room)
 	
 func choose_accusation() -> Set:
 	var accusation: Array[Card] = []
-	
+	for type: Card.Type in [Card.Type.SUSPECT, Card.Type.WEAPON, Card.Type.ROOM]:
+		var unknown: Array = get_unknown_clues(type)
+		if (unknown.size() != 1):
+			for choice in accusation:
+				choice.free()
+			return null
+		accusation.append(make_card(type, unknown[0]))
 	return Set.new(accusation)
 
-func build_suggestion(current_room: Card.Room) -> Set:
+func build_suggestion(current_room: Card) -> Set:
 	var suggestion: Array[Card] = []
-	
-	for type in Set.types:
-		var candidates: Array = Card.TYPE_VALS[type].keys()
+	for type: Card.Type in [Card.Type.SUSPECT, Card.Type.WEAPON, Card.Type.ROOM]:
 		if (type == Card.Type.ROOM):
-			suggestion.append(Card.new(type, current_room))
-		else: 
-			var unknown = get_unknown_clues(type)
-			suggestion.append(Card.new(type, unknown.pick_random()))
-	
-	
+			suggestion.append(make_card(type, current_room.value))
+			continue
+		var unknown: Array = get_unknown_clues(type)
+		if (unknown.is_empty()):
+			unknown = npc_detective_sheet[type].keys()
+		suggestion.append(make_card(type, unknown.pick_random()))
 	return Set.new(suggestion)
+
 
 
 

@@ -43,16 +43,25 @@ func init_detective_sheet() -> void:
 func mark_clue(type: Card.Type, clue_card: Variant, status: clue_status, holder_index: int) -> void:
 	if holder_index < 0 or holder_index >= 6:
 		return
-
+	var key: int = to_enum_int(type, clue_card)
 	match type:
 		Card.Type.SUSPECT:
-			npc_suspect_detective_sheet[Card.Suspect.get(clue_card)][holder_index] = status
+			npc_suspect_detective_sheet[key][holder_index] = status
 		Card.Type.WEAPON:
-			npc_weapon_detective_sheet[Card.Weapon.get(clue_card)][holder_index] = status
+			npc_weapon_detective_sheet[key][holder_index] = status
 		Card.Type.ROOM:
-			npc_room_detective_sheet[Card.Room.get(clue_card)][holder_index] = status
+			npc_room_detective_sheet[key][holder_index] = status
 
-
+static func to_enum_int(type: Card.Type, value) -> int:
+	if typeof(value) == TYPE_STRING:
+		return Card.TYPE_VALS[type][value]
+	return value
+static func to_name(type: Card.Type, value) -> String:
+	if typeof(value) == TYPE_STRING:
+		return value
+	return Card.TYPE_VALS[type].keys()[value]
+static func make_card(type: Card.Type, value) -> Card:
+	return Card.new(type, to_name(type, value))
 
 
 func _init(p_player_color: Color, ident_: Card.Suspect, p_player_index: int) -> void:
@@ -82,7 +91,7 @@ func get_matching_card_indices(suggestion: Set) -> Array[int]:
 
 @abstract func pick_square_to_move_to(possible_squares: Array, dieroll: int) -> Array
 
-@abstract func choose_suggestion(current_room: Card.Room) -> Set
+@abstract func choose_suggestion(current_room: Card) -> Set
 @abstract func choose_accusation() -> Set
 	
 

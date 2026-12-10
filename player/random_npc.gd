@@ -25,14 +25,18 @@ func pick_square_to_move_to(possible_squares, dieroll: int):
 
 	return possible_squares.pick_random()
 
-func build_suggestion(current_room: Card.Room) -> Array[Card]:
-	var suggestion
+func build_suggestion(current_room: Card) -> Array[Card]:
+	var suggestion: Array[Card] = []
+	suggestion.append(make_card(Card.Type.SUSPECT, Card.Suspect.values().pick_random()))
+	suggestion.append(make_card(Card.Type.WEAPON, Card.Weapon.values().pick_random()))
+	suggestion.append(make_card(Card.Type.ROOM, current_room.value))
 	return suggestion
 
 
-func choose_suggestion(current_room: Card.Room) -> Set:
-	var guess: Array[Card] = []
-	guess = build_suggestion(current_room)
+func choose_suggestion(current_room: Card) -> Set:
+	if (current_room == null or current_room.type != Card.Type.ROOM):
+		return null
+	var guess: Array[Card] = build_suggestion(current_room)
 	return Set.new(guess)
 
 	

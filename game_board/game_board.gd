@@ -242,6 +242,8 @@ func find_path(start_coords: Array, target_coords: Array) -> Array:
 	var start_tile = get_tile(start_coords)
 	if (target_tile.room_type == Board_tile.ROOM_TYPE.STAIRCASE):
 		return [start_coords]
+	if (start_tile.room_type == target_tile.room_type and start_tile.room_type != Board_tile.ROOM_TYPE.HALLWAY and start_tile.room_type != Board_tile.ROOM_TYPE.DOOR):
+		return [start_coords]
 	if (start_tile.room_type != Board_tile.ROOM_TYPE.HALLWAY and start_tile.room_type != Board_tile.ROOM_TYPE.DOOR):
 		var starting_room: Room = null
 		for room in active_rooms:
@@ -438,31 +440,12 @@ func _draw() -> void:
 	if board_width == 0 or board_height == 0:
 		return
 
-	#var window_size: Vector2i = get_window().size
-	#tile_size = 24
-	#offset_x = (window_size.x / 10)- (tile_size * board_width)/16
-	#offset_y = (window_size.y / 5) - (tile_size * board_height)/2
-	#offset_x = -board_width/2*tile_size
-	#offset_y = -board_width/2*tile_size
-
-
-
-	var window_size: Vector2i = get_viewport_rect().size
-	const SHEET_WIDTH_RATIO: float = 1.0 / 2.5
-	const HAND_WIDTH_RATIO: float = 1.0 / 5.0
-	
-	var left_reserved: float = window_size.x * SHEET_WIDTH_RATIO
-	var right_reserved: float = window_size.x * HAND_WIDTH_RATIO
-
-	var availible_width: float = max(1.0, window_size.x - left_reserved - right_reserved )
-	var availible_height: float = max(1.0, window_size.y )
-	
-	tile_size = min(availible_width / float(board_width), availible_height / float(board_height))
-	var board_pixel_width: float = tile_size * board_width
-	var board_pixel_height: float = tile_size * board_height
-	offset_x = left_reserved + (availible_width - board_pixel_width) * 0.5
-	offset_y = (availible_height - board_pixel_height) * 0.5
-
+	var window_size: Vector2i = get_window().size
+	tile_size = 24
+	offset_x = (window_size.x / 10)- (tile_size * board_width)/16
+	offset_y = (window_size.y / 5) - (tile_size * board_height)/2
+	offset_x = -board_width/2*tile_size
+	offset_y = -board_width/2*tile_size
 
 #draw board
 	for x in range(board_width):

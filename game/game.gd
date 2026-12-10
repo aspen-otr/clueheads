@@ -122,10 +122,10 @@ func choose_next_room(strategic_npc: StrategicNPC) -> void:
 				best_length = path.size()
 				strategic_npc.next_room = room_object
 
-func try_enter_room(strategic_npc: StrategicNPC, npc: int) -> bool:
+func try_enter_room(strategic_npc: NPC, npc_index: int) -> bool:
 	if (strategic_npc.next_room == null or not (strategic_npc.player_coords in strategic_npc.next_room.doors)):
 		return false
-	game_board.move_player(npc, get_interior_room_tile(strategic_npc.next_room))
+	game_board.move_player(npc_index, get_interior_room_tile(strategic_npc.next_room))
 	strategic_npc.visited_rooms.append(strategic_npc.next_room.room_type)
 	strategic_npc.next_room = null
 	return true
@@ -143,29 +143,40 @@ func get_interior_room_tile(room_object: Room) -> Array:
 
 	return room_object.room_coords
 
-func npc_turn(npc: int) -> void:
+func npc_turn(npc_index: int) -> void:
 	await get_tree().create_timer(1.0).timeout
-	var targets: Array = game_board.valid_targets(npc, last_roll_total)
+	var targets: Array = game_board.valid_targets(npc_index, last_roll_total)
 	
 	
 	var entered := false
-	if (players[npc] is StrategicNPC):
-		var strategic_npc := players[npc] as StrategicNPC
+	if (players[npc_index] is StrategicNPC):
+		var strategic_npc := players[npc_index] as StrategicNPC
 		set_next_room_path(strategic_npc)
-		entered = try_enter_room(strategic_npc, npc)   
+	entered = try_enter_room(players[npc_index], npc_index)   
 
 	if (not entered):
-		var selected_target: Array = players[npc].pick_square_to_move_to(targets, last_roll_total)
+		var selected_target: Array = players[npc_index].pick_square_to_move_to(targets, last_roll_total)
 		if (not selected_target.is_empty()):
 			game_board.show_npc_path(selected_target)
 			await get_tree().create_timer(1.0).timeout
-			game_board.move_player(npc, selected_target)
+			game_board.move_player(npc_index, selected_target)
 			game_board.clear_npc_path()
-			if (players[npc] is StrategicNPC):
-				try_enter_room(players[npc] as StrategicNPC, npc)  # reached the door this turn
+			if (players[npc_index] is StrategicNPC):
+				try_enter_room(players[npc_index] as StrategicNPC, npc_index)  
 			await get_tree().create_timer(1.0).timeout
-
 	
+	
+	var opponent: NPC = players[npc_index] as NPC
+	var accusation: Set = opponent.choose_accusation()
+	if accusation != null:
+		verify_accusation(accusation)
+		for card in accusation.cards:
+			card.free()
+		accusation.free()
+	else:
+		var suggestion: Set = opponent.choose_suggestion(opponent.current_room)
+		if (suggestion != null):
+			await disprove(suggestion)
 
 
 	
@@ -174,8 +185,7 @@ func npc_turn(npc: int) -> void:
 
 func suggest(locked_options: Array[Card] = []) -> void:
 	var guess = await Popups.popup_suggest_accuse(
-		Popups.PopupSuggestAccuse.SUGGESTION, locked_options
-	)
+		Popups.PopupSuggestAccuse.SUGGESTION, locked_options)
 	if guess == null:
 		return
 
@@ -202,40 +212,41 @@ func kick_current_player():
 
 @rpc("any_peer", "call_local")
 func disprove(guess: Set):
-	var id = multiplayer.get_remote_sender_id()
 	# We can't use advance_player because it changes the board itself.
-	var player_to_disprove = (current_player + 1) % players.size()
-	var send = null
-	while player_to_disprove != self.current_player:
-		if self.is_npc(player_to_disprove):
-			send = players[player_to_disprove].pick_card_to_show(guess)
-			if send != null:
-				var to_suspect = players[self.current_player].ident
-				var from_suspect = players[player_to_disprove].ident
-				if not is_npc(current_player):
-					Lobby.con.show_card(
-						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
-					)
-				Lobby.con.announce_card_received(from_suspect, to_suspect)
-				break
+	var requester_id := multiplayer.get_remote_sender_id()
+	var suggester := current_player
+	var disprover := (suggester + 1) % players.size()
+	var shown: Card = null
+
+	while (disprover != suggester):
+		if is_npc(disprover):
+			shown = players[disprover].show_card(guess)
 		else:
-			var pid = players[player_to_disprove].peer_id
+			var pid = players[disprover].peer_id
 			Lobby.con.ask_player_to_disprove(pid, guess)
-			send = await Lobby.con.disprove_response_received
+			shown = await Lobby.con.disprove_response_received
+
+		if shown != null:
+			card_disproved(suggester, disprover, shown)
+			return
+		disprover = (disprover + 1) % players.size()
+
+	
+	if (not is_npc(suggester)):
+		Lobby.con.show_card(requester_id, players.size(), null)
 
 
-			if send != null:
-				var to_suspect = players[current_player].ident
-				var from_suspect = players[player_to_disprove].ident
-				if not is_npc(current_player):
-					Lobby.con.show_card(
-						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
-					)
-				Lobby.con.announce_card_received(from_suspect, to_suspect)
-				break
-		player_to_disprove = (player_to_disprove + 1) % players.size()
-	if send == null:
-		Lobby.con.show_card(id, players.size(), null)
+func card_disproved(suggester: int, disprover: int, card: Card) -> void:
+	var to_suspect = players[suggester].ident
+	var from_suspect = players[disprover].ident
+
+	if is_npc(suggester):
+		
+		(players[suggester] as NPC).mark_clue(card.type, card.value, NPC.clue_status.NOT_GUILTY, disprover)
+	else:
+		Lobby.con.show_card(
+			(players[suggester] as Player.HumanPlayer).peer_id, from_suspect, card)
+	Lobby.con.announce_card_received(from_suspect, to_suspect)
 
 
 @rpc("any_peer", "call_local")
@@ -257,10 +268,15 @@ func verify_accusation(guess: Set):
 
 func local_player() -> Player:
 	var this_id = multiplayer.get_unique_id()
+	var first_human: Player = null
 	for player in players:
-		if player.peer_id == this_id:
-			return player
-	return null
+		if player is Player.HumanPlayer:
+			if first_human == null:
+				first_human = player
+			if player.peer_id == this_id:
+				return player
+	return first_human if multiplayer.multiplayer_peer is OfflineMultiplayerPeer else null
+
 
 
 func is_in_room(player: Card.Suspect) -> bool:
@@ -288,8 +304,7 @@ func is_client(p: int) -> bool:
 
 
 func setup(
-	real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]
-) -> void:
+	real_players: Array[Card.Suspect], peer_ids: Array[int], npc_behaviors: Array[int]) -> void:
 	# Initialize card lookup tables.
 	Card.set_all_lut()
 
@@ -361,5 +376,5 @@ func deal_cards() -> void:
 
 func _handle_disprove_request(guess: Set):
 	var player = local_player()
-	var card = player.pick_card_to_show(guess)
+	var card = await player.pick_card_to_show(guess)
 	Lobby.con.give_disprove_card(card)

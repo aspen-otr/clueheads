@@ -43,6 +43,10 @@ func enable_detective_sheet() -> void:
 		list.item_clicked.connect(_handle_item_clicked)
 	visible = true
 
+func disable_detective_sheet() -> void:
+	visible = false
+	list.clear()
+
 func _handle_item_clicked(idx: int, _pos: Vector2, _mbi: int):
 	if _mbi == MouseButton.MOUSE_BUTTON_LEFT and not ignore.get(items[idx], false):
 		states[idx] = (states[idx] + 1) % State.size() as State

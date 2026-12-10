@@ -24,7 +24,7 @@ func _ready() -> void:
 	# misc signal functions
 	Lobby.client_chat_update.connect(update_chat_log)
 	Lobby.client_chat_clear.connect(clear_chat)
-	
+
 	# Host signal functions
 	Lobby.player_connected.connect(on_new_connection)
 	Lobby.player_disconnected.connect(on_client_disconnect)

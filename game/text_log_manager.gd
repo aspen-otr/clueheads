@@ -15,7 +15,7 @@ func _ready() -> void:
 
 #region Signal Functions
 
-func _player_turn_started(player: Card.Suspect) -> void:
+func _player_turn_started(player: int) -> void:
 	var p_name = _character_name(player)
 	var txt = p_name + "'s turn"
 	Popups.text_log_new_line(txt)
@@ -29,35 +29,41 @@ func _player_dice_rolled(values: Array[int]) -> void:
 			txt += "and "
 	Popups.text_log_new_line(txt)
 
-func _player_suggested(cards: Set) -> void:
-	suggest_accuse(game.current_player, cards, Popups.PopupSuggestAccuse.SUGGESTION)
+func _player_suggested(cards) -> void:
+	suggest_accuse(game.current_player, Set.decode(cards), Popups.PopupSuggestAccuse.SUGGESTION)
 
-func _player_accused(cards: Set) -> void:
-	suggest_accuse(game.current_player, cards, Popups.PopupSuggestAccuse.ACCUSATION)
+func _player_accused(cards) -> void:
+	suggest_accuse(game.current_player, Set.decode(cards), Popups.PopupSuggestAccuse.ACCUSATION)
 
-func _player_won(player: Card.Suspect) -> void:
+func _player_won(player_num: int) -> void:
+	var player = Lobby.game.players[player_num].ident
 	var p_name = _character_name(player)
 	var txt = p_name + " solved the case"
 	Popups.text_log_new_line(txt)
 
-func _player_disqualified(player: Card.Suspect) -> void:
+func _player_disqualified(player_num: int) -> void:
+	var player = Lobby.game.players[player_num].ident
 	var p_name = _character_name(player)
 	var txt = p_name + " was eliminated"
 	Popups.text_log_new_line(txt)
 
-func _player_received_card(to_player: Card.Suspect, from_player: Card.Suspect) -> void:
+func _player_received_card(to_player_num: int, from_player_num: int) -> void:
+	var to_player = Lobby.game.players[to_player_num].ident
+	var from_player = Lobby.game.players[from_player_num].ident
 	var t_name = _character_name(to_player)
 	var f_name = _character_name(from_player)
 	var txt = t_name + " showed " + f_name + " a card"
 	Popups.text_log_new_line(txt)
 
-func _player_shown_card(from: Card.Suspect, card: Card) -> void:
+func _player_shown_card(from_num: int, card: String) -> void:
 	if (card != null):
+		var from = Lobby.game.players[from_num].ident
 		var f_name = _character_name(from)
-		var txt = f_name + " showed you " + card.pretty()
+		var txt = f_name + " showed you " + card
 		Popups.text_log_new_line(txt)
 
-func _player_kicked_out(player: Card.Suspect) -> void:
+func _player_kicked_out(player_num: int) -> void:
+	var player = Lobby.game.players[player_num].ident
 	var p_name = _character_name(player)
 	var txt = p_name + " was kicked out"
 	Popups.text_log_new_line(txt)
@@ -79,7 +85,7 @@ func suggest_accuse(player: int, guess: Set, type: Popups.PopupSuggestAccuse = P
 	var suspect
 	var room
 	var weapon
-	
+
 	match type:
 		Popups.PopupSuggestAccuse.ACCUSATION:
 			verb = "accused"

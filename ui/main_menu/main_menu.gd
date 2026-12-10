@@ -128,7 +128,15 @@ func start_game(
 	Lobby.game = game_scene.instantiate()
 	get_tree().root.add_child(Lobby.game)
 	Lobby.game.setup(real_players, peer_ids, npc_behaviors)
+	client_start_game.rpc()
 
+@rpc
+func client_start_game() -> void:
+	visible = false
+	Lobby.game = game_scene.instantiate()
+	get_tree().root.add_child(Lobby.game)
+	Lobby.message_host("I am ready for board setup")
+	Lobby.game.set_ready.rpc_id(1)
 
 func launch_singleplayer() -> void:
 	# Singleplayer has one human; the popup permits 1-5 NPCs.
@@ -152,8 +160,10 @@ func launch_multiplayer() -> void:
 	game_setup_selected.emit(1, selected_npc_behaviors)
 	# Game scene creation / NPC decision-making is outside the supplied UI ZIP.
 	# Have your game controller connect to game_setup_selected to start the game.
-	var selected_character: Array[Card.Suspect] = [Card.Suspect.MissScarlett]
-	start_game(selected_character, Lobby.local_states.keys(), npc_behaviors)
+	var selected_characters: Array[Card.Suspect]
+	for i in lobby_ui.player_count:
+		selected_characters.append(Card.Suspect[Card.Suspect.keys()[i]])
+	start_game(selected_characters, Lobby.local_states.keys(), npc_behaviors)
 
 
 func host_lobby() -> void:

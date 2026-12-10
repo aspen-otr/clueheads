@@ -19,7 +19,7 @@ const MAX_CLIENTS: int = 6 # According to Clue rules
 # Player's game state data
 var client_info: LocalGameState
 var client_name: String = "":
-	get: 
+	get:
 		if SavedData.player_name.is_empty():
 			return "Player"
 		return SavedData.player_name
@@ -74,7 +74,7 @@ func join_game(address: String = "", given_port = null):
 		address = DEFAULT_IP
 	if !given_port:
 		given_port = PORT
-	
+
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_client(address, PORT)
 	if error:

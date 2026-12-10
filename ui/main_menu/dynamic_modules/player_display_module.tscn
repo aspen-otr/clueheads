@@ -3,7 +3,7 @@
 [ext_resource type="Theme" uid="uid://dwwkxidyppeaj" path="res://ui/main_menu/themes/menu_theme.tres" id="1_gar2u"]
 [ext_resource type="Script" uid="uid://c3nbsy8ne532e" path="res://ui/main_menu/dynamic_modules/player_display_module.gd" id="1_oj68h"]
 
-[node name="PlayerDisplayModule" type="PanelContainer" unique_id=1228571935 node_paths=PackedStringArray("player_number", "player_name", "ready_status", "char_select")]
+[node name="PlayerDisplayModule" type="PanelContainer" unique_id=1228571935 node_paths=PackedStringArray("player_number", "player_name", "ready_status")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,7 +15,6 @@ script = ExtResource("1_oj68h")
 player_number = NodePath("HBoxContainer/PanelContainer/PlayerNumber")
 player_name = NodePath("HBoxContainer/PanelContainer2/HBoxContainer/PanelContainer/PlayerName")
 ready_status = NodePath("HBoxContainer/PanelContainer2/HBoxContainer/ReadyStatus")
-char_select = NodePath("")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1768080110]
 layout_mode = 2

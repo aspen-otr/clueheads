@@ -20,10 +20,10 @@ func gen_case_file():
 		tmp.remove_at(tmp.find(selected.back()))
 		cards.append_array(tmp)
 	case_file = Set.new(selected)
-	
+
 func shuffle():
 	cards.shuffle()
-	
+
 # total_players is the total quantity of players (including NPCs)
 # target is the index (from 0) of the player that we are currently dealing to
 func deal_to_player(total_players: int, target: int) -> Array[Card]:
@@ -36,5 +36,3 @@ func deal_to_player(total_players: int, target: int) -> Array[Card]:
 func _init():
 	gen_case_file()
 	shuffle()
-
-	

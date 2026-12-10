@@ -35,5 +35,3 @@ func _init(p_x: int, p_y: int, p_is_spawn_tile: bool = false, p_is_valid: bool =
 	tile_y = p_y
 	is_spawn_tile = p_is_spawn_tile
 	room_type = p_room_type
-	
-	

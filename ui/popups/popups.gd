@@ -8,25 +8,25 @@ func popup_info(title_txt, body_txt) -> bool:
 
 func popup_yn(title_txt, yes_txt = PopupYN.keys()[PopupYN.YES], no_txt = PopupYN.keys()[PopupYN.NO]) -> PopupYN:
 	return await %PopupYN.popup_yn(title_txt, yes_txt, no_txt)
-	
+
 func popup_suggest_accuse(guess_type_: PopupSuggestAccuse, locked_options: Array[Card] = []) -> Set:
 	return await %PopupSuggestAccuse.popup_suggest_accuse(guess_type_, locked_options)
 
 func popup_single_choice(choices: Array[Card]) -> Card:
 	return await %PopupSC.get_single_choice(choices)
-	
+
 func enable_card_display(cards: Array[Card]) -> void:
 	%CardDisplay.enable_card_display(cards)
-	
+
 func disable_card_display() -> void:
 	%CardDisplay.disable_card_display()
-	
+
 func enable_detective_sheet() -> void:
 	%DetectiveSheet.enable_detective_sheet()
-	
+
 func disable_detective_sheet() -> void:
 	%DetectiveSheet.visible = false
-	
+
 func text_log_new_line(txt: String) -> void:
 	%TextLog.new_line(txt)
 

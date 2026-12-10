@@ -8,7 +8,7 @@ enum State {UNKNOWN, NOT_GUILTY, CONFIRMED_GUILTY }
 var npc_room_detective_sheet: Dictionary[Card.Room, State]
 var npc_suspect_detective_sheet: Dictionary[Card.Suspect, State]
 var npc_weapon_detective_sheet: Dictionary[Card.Weapon, State]
-var npc_detective_sheet: Dictionary[Card.Type, Dictionary] 
+var npc_detective_sheet: Dictionary[Card.Type, Dictionary]
 
 func init_detective_sheet() -> void:
 	for raw_type in Card.TYPE_VALS:
@@ -32,9 +32,7 @@ func init_detective_sheet() -> void:
 
 
 func _init(p_player_color: Color, ident_: Card.Suspect) -> void:
-	super(p_player_color, ident_) 
-	
-	character_name = Card.Suspect.keys()[ident_]
+	super(p_player_color, ident_)
 
 
 func set_cards(new_cards: Array[Card]) -> void:

@@ -1,40 +1,40 @@
 extends Node
 class_name Room
 
-var room_width: int 
-var room_height: int 
-var room_grid: Array 
+var room_width: int
+var room_height: int
+var room_grid: Array
 var tileset_coords: Vector2i = Vector2i(0, 0)
 
-#coordinates of the Room within the game board, 
+#coordinates of the Room within the game board,
 #bound to the bottom left corner of each Room
-var room_coords: Array 
+var room_coords: Array
 
-#keeps track of the coordinates of each door 
-#of that Room object. These coordinates are updated 
-#with the Room's coordinates to reflect their overall 
-#place on the board once that Room is added to the board grid. 
+#keeps track of the coordinates of each door
+#of that Room object. These coordinates are updated
+#with the Room's coordinates to reflect their overall
+#place on the board once that Room is added to the board grid.
 
-#Also, the coordinates of each "door" is actually the coordinates 
-#of the tile on the board right outside said door. This is because 
+#Also, the coordinates of each "door" is actually the coordinates
+#of the tile on the board right outside said door. This is because
 #that is the actual tile the player has to be on top of to get inside
-# the Room of that door. This should make it very easy to pathfind for 
-#player movement. Because if a player wants to get to the dining Room for 
-#example, you just look up the doordinates of the doors of the dining Room object, 
+# the Room of that door. This should make it very easy to pathfind for
+#player movement. Because if a player wants to get to the dining Room for
+#example, you just look up the doordinates of the doors of the dining Room object,
 #and check which is closer using the player's coordinates
-var doors: Array 
+var doors: Array
 
-#keeps track of which tiles in the Room grid are actually 
-#hallway tiles. Not all Rooms are standard rectangles, 
+#keeps track of which tiles in the Room grid are actually
+#hallway tiles. Not all Rooms are standard rectangles,
 #so this is nessesary if the board is to look like a normal one
-var hallway_tiles: Array 
+var hallway_tiles: Array
 
 var room_type: Board_tile.ROOM_TYPE = Board_tile.ROOM_TYPE.NONE
 
 func get_room_tile(cords: Array) -> Board_tile:
 	return room_grid[cords[0]][cords[1]] as Board_tile
 
-#changes the Room_TYPE of a tile in the Room grid with the 
+#changes the Room_TYPE of a tile in the Room grid with the
 #one passed as a perameter
 func change_room_tile(cords: Array, p_room_type: Board_tile.ROOM_TYPE) -> void:
 	var x = cords[0]
@@ -44,11 +44,11 @@ func change_room_tile(cords: Array, p_room_type: Board_tile.ROOM_TYPE) -> void:
 
 
 #room classes
-class kitchen extends Room: 
+class kitchen extends Room:
 	func _init():
 		room_width = 6
 		room_height = 6
-		doors = [[1, 6]] 
+		doors = [[1, 6]]
 		room_type = Board_tile.ROOM_TYPE.KITCHEN
 		#tileset_coords = Vector2i(6, 39)
 class study extends Room:
@@ -96,7 +96,7 @@ class dining extends Room:
 		room_height = 7
 		doors = [[-1, 3], [1, 7]]
 		hallway_tiles = [[0,0], [1,0], [2, 0]]
-		room_type = Board_tile.ROOM_TYPE.DINING 
+		room_type = Board_tile.ROOM_TYPE.DINING
 class lounge extends Room:
 	func _init():
 		room_width = 6
@@ -124,8 +124,8 @@ func make_new_room(p_room_type: Board_tile.ROOM_TYPE) -> Room:
 		Board_tile.ROOM_TYPE.STAIRCASE: return staircase.new()
 	return null
 
-#fills the Room grid with tiles of the appropiate Room type. 
-#Its also the function that updates the door coords with the 
+#fills the Room grid with tiles of the appropiate Room type.
+#Its also the function that updates the door coords with the
 #room coords
 func initialize_room() -> void:
 	room_grid.clear()
@@ -138,7 +138,7 @@ func initialize_room() -> void:
 		change_room_tile(tile_coord, Board_tile.ROOM_TYPE.HALLWAY)
 	for i in range(doors.size()):
 		doors[i] = [doors[i][0] + room_coords[0], doors[i][1] + room_coords[1]]
-		
+
 static func create(x: int, y: int, p_room_type: Board_tile.ROOM_TYPE) -> Room:
 	var instance: Room = null
 	match p_room_type:
@@ -164,10 +164,9 @@ static func create(x: int, y: int, p_room_type: Board_tile.ROOM_TYPE) -> Room:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
-	
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 @warning_ignore("unused_parameter")
 func _process(delta: float) -> void:
 	pass
-	

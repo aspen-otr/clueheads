@@ -17,7 +17,9 @@ func _init(p_player_color: Color, ident_: Card.Suspect):
 	self.ident = ident_
 	player_color = p_player_color
 	player_coords = [-1,-1]
-	
+
+	character_name = Card.Suspect.keys()[ident_]
+
 
 var cards: Array[Card] = []
 
@@ -33,14 +35,30 @@ func show_cards() -> void:
 @abstract func pick_card_to_show(suggestion: Set) -> Card # Index of card returned.
 @abstract func pick_square_to_move_to(possible_squares: Array) -> Array
 
+static func encode(player: Player) -> Dictionary:
+	var dict = {
+		"Coords": player.player_coords,
+		"Color": player.player_color,
+		"Ident": player.ident,
+		"Name": player.character_name,
+		"Room": player.current_room,
+	}
+	if player is HumanPlayer:
+		dict["id"] = player.peer_id
+	else:
+		dict["id"] = -1
+	return dict
+
+static func decode(data: Dictionary) -> ClientPlayer:
+	return ClientPlayer.new(data)
 
 class HumanPlayer extends Player:
 	var peer_id: int
-	
+
 	func _init(p_player_color: Color, ident_: Card.Suspect, peer_id_: int):
 		super(p_player_color, ident_)
 		peer_id = peer_id_
-	
+
 	func pick_from_cards(cards_available: Array[Card]) -> Card:
 		return await Popups.popup_single_choice(cards_available)
 
@@ -57,14 +75,18 @@ class HumanPlayer extends Player:
 		return []
 
 class ClientPlayer extends Player:
-	func _init(existing_player: Player):
-		player_coords = existing_player.player_coords
+	func _init(existing_player: Dictionary):
+		player_coords = existing_player["Coords"]
 		player_hand = []
-		
-		ident = existing_player.ident
-	
+		player_color = existing_player["Color"]
+
+		ident = existing_player["Ident"]
+
+		character_name = existing_player["Name"]
+		current_room = existing_player["Room"]
+
 	func pick_card_to_show(suggestion: Set) -> Card:
 		return null
-	
+
 	func pick_square_to_move_to(possible_squares: Array) -> Array:
 		return []

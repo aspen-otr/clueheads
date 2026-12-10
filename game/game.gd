@@ -48,9 +48,11 @@ func game_loop():
 	while not game_finished:
 		if eliminated_players.size() == players.size() - 1:
 			game_finished = true
+			end_game.rpc()
 			break
 		while current_player in eliminated_players:
 			advance_player()
+			advance_player.rpc()
 		Lobby.con.start_turn(current_player)
 		turn_started.emit(current_player)
 		roll_dice()
@@ -160,11 +162,11 @@ func disprove(given: Array):
 		if self.is_npc(player_to_disprove):
 			send = players[player_to_disprove].pick_card_to_show(guess)
 			if send != null:
-				var to_suspect = players[self.current_player].ident
-				var from_suspect = players[player_to_disprove].ident
+				var to_suspect = current_player
+				var from_suspect = player_to_disprove
 				if not is_npc(current_player):
 					Lobby.con.show_card(
-						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
+						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send.pretty()
 					)
 				Lobby.con.announce_card_received(from_suspect, to_suspect)
 				break
@@ -174,8 +176,8 @@ func disprove(given: Array):
 			send = await Lobby.con.disprove_response_received
 
 			if send != null:
-				var to_suspect = players[current_player].ident
-				var from_suspect = players[player_to_disprove].ident
+				var to_suspect = current_player
+				var from_suspect = player_to_disprove
 				if not is_npc(current_player):
 					Lobby.con.show_card(
 						(players[current_player] as Player.HumanPlayer).peer_id, from_suspect, send
@@ -184,7 +186,7 @@ func disprove(given: Array):
 				break
 		player_to_disprove = (player_to_disprove + 1) % players.size()
 	if send == null:
-		Lobby.con.show_card(id, players.size(), "")
+		Lobby.con.show_card(id, players.size(), null)
 
 
 @rpc("any_peer", "call_local")
@@ -359,4 +361,4 @@ func _handle_disprove_request(guess: Set):
 	print_debug(guess)
 	var player = local_player()
 	var card = player.pick_card_to_show(guess)
-	Lobby.con.give_disprove_card(card)
+	Lobby.con.give_disprove_card(card.pretty())

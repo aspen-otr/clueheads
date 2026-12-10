@@ -66,10 +66,11 @@ func send_position_update(player, new_position):
 func _local_signal(signal_name: String, args):
 	var real_args: Array = [signal_name]
 	real_args.append_array(args as Array)
+	print_debug(real_args)
 	emit_signal.callv(real_args)
 
 
-func show_card(peer: int, from: int, card: String):
+func show_card(peer: int, from: int, card):
 	_local_signal.rpc_id(peer, "player_shown_card", [from, card])
 
 
